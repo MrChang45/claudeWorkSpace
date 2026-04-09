@@ -1,0 +1,173 @@
+<view class="container">
+  <!-- 顶部用户区 -->
+  <view class="header-section">
+    <view class="header-content">
+      <view class="user-info">
+        <text class="greeting">{{greeting}}，{{userInfo.name}}</text>
+        <text class="store-name" wx:if="{{userInfo.storeName}}">🏪 {{userInfo.storeName}}</text>
+      </view>
+      <text class="current-date">{{currentDate}}</text>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="shortcut-section">
+    <view class="shortcut-card" bindtap="goToCart">
+      <view class="shortcut-icon-wrap cart-icon-wrap">
+        <text class="shortcut-icon">🛒</text>
+        <view class="shortcut-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+      </view>
+      <view class="shortcut-info">
+        <text class="shortcut-title">采购清单</text>
+        <text class="shortcut-desc" wx:if="{{draftCount > 0}}">{{draftCount}}份草稿待提交</text>
+        <text class="shortcut-desc" wx:elif="{{cartCount > 0}}">{{cartCount}}件商品待结算</text>
+        <text class="shortcut-desc" wx:else>暂无商品</text>
+      </view>
+      <view class="shortcut-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 待办提醒 -->
+  <view class="todo-section" wx:if="{{todoCount > 0}}" bindtap="goToMyOrders">
+    <view class="todo-card">
+      <view class="todo-icon">📢</view>
+      <view class="todo-content">
+        <text class="todo-title">待办提醒</text>
+        <text class="todo-desc">{{todoDesc}}</text>
+      </view>
+      <view class="todo-count">
+        <text>{{todoCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 核心统计区 -->
+  <view class="stats-section">
+    <!-- 主统计卡片 -->
+    <view class="main-stats-card">
+      <view class="stats-header">
+        <view class="stats-header-left">
+          <text class="stats-period">{{displayMonth}}</text>
+          <text class="stats-label">提报统计</text>
+        </view>
+        <!-- 月份切换融入卡片 -->
+        <view class="month-switcher">
+          <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
+            <text class="switch-text">本月</text>
+          </view>
+          <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
+            <text class="switch-text">上月</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 核心金额 -->
+      <view class="amount-section">
+        <view class="amount-main">
+          <text class="amount-value">¥{{stats.monthAmount}}</text>
+          <text class="amount-label">提报金额</text>
+        </view>
+        <view class="amount-divider"></view>
+        <view class="amount-sub">
+          <text class="amount-sub-value">{{stats.orderCount}}</text>
+          <text class="amount-sub-label">提报次数</text>
+        </view>
+      </view>
+
+      <!-- 状态分布 -->
+      <view class="status-distribution">
+        <view class="status-item" bindtap="goToMyOrdersWithStatus" data-status="PENDING_AUDIT">
+          <view class="status-dot warning"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.pendingCount}}</text>
+            <text class="status-text">待审核</text>
+          </view>
+        </view>
+        <view class="status-item" bindtap="goToMyOrdersWithStatus" data-status="APPROVED">
+          <view class="status-dot success"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.approvedCount}}</text>
+            <text class="status-text">已通过</text>
+          </view>
+        </view>
+        <view class="status-item" bindtap="goToMyOrdersWithStatus" data-status="PURCHASING">
+          <view class="status-dot info"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.purchasingCount}}</text>
+            <text class="status-text">采购中</text>
+          </view>
+        </view>
+        <view class="status-item" bindtap="goToMyOrdersWithStatus" data-status="DELIVERED">
+          <view class="status-dot primary"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.deliveredCount}}</text>
+            <text class="status-text">已到货</text>
+          </view>
+        </view>
+        <view class="status-item" bindtap="goToMyOrdersWithStatus" data-status="REJECTED">
+          <view class="status-dot danger"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.rejectedCount}}</text>
+            <text class="status-text">已驳回</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 对比卡片 -->
+    <view class="compare-card" wx:if="{{compareData}}">
+      <view class="compare-header">
+        <text class="compare-title">📊 环比上月</text>
+      </view>
+      <view class="compare-content">
+        <view class="compare-item">
+          <text class="compare-label">提报金额</text>
+          <view class="compare-value {{compareData.amountChange >= 0 ? 'up' : 'down'}}">
+            <text class="compare-arrow">{{compareData.amountChange >= 0 ? '↑' : '↓'}}</text>
+            <text class="compare-num">{{compareData.amountChange >= 0 ? '+' : ''}}{{compareData.amountChange}}%</text>
+          </view>
+        </view>
+        <view class="compare-item">
+          <text class="compare-label">提报次数</text>
+          <view class="compare-value {{compareData.countChange >= 0 ? 'up' : 'down'}}">
+            <text class="compare-arrow">{{compareData.countChange >= 0 ? '↑' : '↓'}}</text>
+            <text class="compare-num">{{compareData.countChange >= 0 ? '+' : ''}}{{compareData.countChange}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近提报 -->
+  <view class="recent-section">
+    <view class="section-header">
+      <text class="section-title">最近提报</text>
+      <text class="section-more" bindtap="goToMyOrders">查看全部 ›</text>
+    </view>
+    <view class="recent-list" wx:if="{{recentOrders.length > 0}}">
+      <view class="recent-card" wx:for="{{recentOrders}}" wx:key="_id" bindtap="goToOrderDetail" data-id="{{item._id}}">
+        <view class="card-left">
+          <text class="card-order-no">{{item.order_no}}</text>
+          <text class="card-date">{{item.created_at}}</text>
+        </view>
+        <view class="card-center">
+          <text class="card-amount">¥{{item.report_amount}}</text>
+        </view>
+        <view class="card-right">
+          <view class="status-tag status-{{item.status}}">{{statusText[item.status]}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">📝</text>
+      <text class="empty-title">暂无提报记录</text>
+      <text class="empty-desc">点击上方"商品提报"开始创建</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

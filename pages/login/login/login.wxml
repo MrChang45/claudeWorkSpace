@@ -1,0 +1,73 @@
+﻿<view class="login-page">
+  <!-- 顶部背景装饰 -->
+  <view class="header-bg">
+    <view class="bg-circle circle-1"></view>
+    <view class="bg-circle circle-2"></view>
+    <view class="bg-circle circle-3"></view>
+  </view>
+
+  <!-- Logo区域 -->
+  <view class="logo-section">
+    <view class="logo-wrap">
+      <image class="logo-img" src="/images/logo.png" mode="aspectFill"/>
+    </view>
+    <text class="app-name">春和景</text>
+    <text class="app-slogan">门店采购管理系统</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="form-section">
+    <view class="form-header">
+      <text class="form-title">账号登录</text>
+    </view>
+
+    <!-- 手机号 -->
+    <view class="input-item">
+      <view class="input-icon">
+        <text>📱</text>
+      </view>
+      <input
+        class="input-field"
+        type="number"
+        placeholder="请输入手机号"
+        maxlength="11"
+        bindinput="onPhoneInput"
+        value="{{phone}}"
+      />
+    </view>
+
+    <!-- 密码 -->
+    <view class="input-item">
+      <view class="input-icon">
+        <text>🔒</text>
+      </view>
+      <input
+        class="input-field"
+        type="{{showPassword ? 'text' : 'password'}}"
+        placeholder="请输入密码"
+        maxlength="20"
+        bindinput="onPasswordInput"
+        value="{{password}}"
+      />
+      <view class="toggle-password" bindtap="onTogglePassword">
+        <text class="toggle-icon">{{showPassword ? '🙈' : '👁️'}}</text>
+      </view>
+    </view>
+
+    <!-- 登录按钮 -->
+    <button class="login-btn" bindtap="onLogin" loading="{{loading}}">
+      <text class="btn-text" wx:if="{{!loading}}">登 录</text>
+    </button>
+
+    <!-- 注册入口 -->
+    <view class="register-section">
+      <text class="register-text">还没有账号？</text>
+      <text class="register-link" bindtap="onRegister">立即注册</text>
+    </view>
+  </view>
+
+  <!-- 底部版权 -->
+  <view class="footer">
+    <text class="footer-text">© 2026 春和景 · 门店采购管理</text>
+  </view>
+</view>

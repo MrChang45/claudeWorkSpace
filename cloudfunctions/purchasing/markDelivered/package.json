@@ -1,0 +1,9 @@
+{
+  "name": "purchasing-markDelivered",
+  "version": "1.0.0",
+  "description": "标记已到货云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

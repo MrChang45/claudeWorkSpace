@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的提报",
+  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "custom-tabbar": "/components/custom-tabbar/index"
+  }
+}

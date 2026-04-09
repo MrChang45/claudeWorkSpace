@@ -1,0 +1,356 @@
+/* ============================================
+   老板门店详情页 - Industrial/Utilitarian 风格
+   ============================================ */
+
+.container {
+  min-height: 100vh;
+  background: #F0F2F5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ============================================
+   页面标题
+   ============================================ */
+.page-header {
+  background: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+  padding: 32rpx 24rpx;
+  border-radius: 0 0 32rpx 32rpx;
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+}
+
+.header-subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ============================================
+   汇总统计
+   ============================================ */
+.summary-section {
+  padding: 24rpx;
+  margin-top: -32rpx;
+}
+
+.summary-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.summary-row:last-child {
+  margin-bottom: 0;
+}
+
+.summary-row.primary {
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+  margin-bottom: 20rpx;
+}
+
+.summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summary-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #F3F4F6;
+}
+
+.summary-label {
+  font-size: 22rpx;
+  color: #6B7280;
+  margin-bottom: 4rpx;
+}
+
+.summary-value {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A2E;
+}
+
+.summary-value.primary { color: #2563EB; }
+.summary-value.success { color: #059669; }
+.summary-value.danger { color: #DC2626; }
+
+/* ============================================
+   月度趋势
+   ============================================ */
+.trend-section {
+  padding: 0 24rpx 24rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A2E;
+  padding-left: 8rpx;
+}
+
+.trend-card {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 140rpx;
+  padding: 0 4rpx;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.bar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  height: 100rpx;
+  gap: 4rpx;
+}
+
+.bar {
+  width: 20rpx;
+  border-radius: 4rpx 4rpx 0 0;
+  min-height: 4rpx;
+}
+
+.bar-report { background: #93C5FD; }
+.bar-actual { background: #2563EB; }
+
+.bar-label {
+  font-size: 18rpx;
+  color: #6B7280;
+  margin-top: 8rpx;
+}
+
+.trend-legend {
+  display: flex;
+  justify-content: center;
+  gap: 32rpx;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F3F4F6;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+}
+
+.legend-dot.report { background: #93C5FD; }
+.legend-dot.actual { background: #2563EB; }
+
+.legend-text {
+  font-size: 22rpx;
+  color: #6B7280;
+}
+
+/* ============================================
+   类别统计
+   ============================================ */
+.category-section {
+  padding: 0 24rpx 24rpx;
+}
+
+.category-list {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 8rpx 0;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.category-item {
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.category-item:last-child {
+  border-bottom: none;
+}
+
+.category-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.category-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1A1A2E;
+}
+
+.category-count {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.category-amount {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.amount-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1A1A2E;
+}
+
+.amount-percent {
+  font-size: 22rpx;
+  color: #6B7280;
+}
+
+.category-bar {
+  height: 6rpx;
+  background: #F3F4F6;
+  border-radius: 3rpx;
+  overflow: hidden;
+}
+
+.category-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563EB, #3B82F6);
+  border-radius: 3rpx;
+}
+
+/* ============================================
+   订单明细
+   ============================================ */
+.order-section {
+  padding: 0 24rpx 24rpx;
+}
+
+.order-list {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-no {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #1A1A2E;
+  margin-bottom: 4rpx;
+}
+
+.order-date {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.order-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.amount {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A2E;
+  margin-bottom: 4rpx;
+}
+
+.status-badge {
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+.status-badge.status-PENDING_AUDIT { background: #FEF3C7; color: #D97706; }
+.status-badge.status-APPROVED { background: #D1FAE5; color: #059669; }
+.status-badge.status-REJECTED { background: #FEE2E2; color: #DC2626; }
+.status-badge.status-PURCHASING { background: #DBEAFE; color: #2563EB; }
+.status-badge.status-PENDING_DELIVERY { background: #C7D2FE; color: #4338CA; }
+.status-badge.status-DELIVERED { background: #E0E7FF; color: #4F46E5; }
+
+/* ============================================
+   空状态
+   ============================================ */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #9CA3AF;
+}
+
+/* ============================================
+   加载状态
+   ============================================ */
+.loading-state {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #9CA3AF;
+}
+
+/* ============================================
+   底部占位
+   ============================================ */
+.bottom-placeholder {
+  height: 60rpx;
+}

@@ -1,0 +1,15 @@
+<view class="tabbar-wrapper">
+  <!-- 根据角色动态渲染 TabBar -->
+  <view class="tabbar">
+    <view
+      class="tabbar-item {{selected === index ? 'active' : ''}}"
+      wx:for="{{currentTabs}}"
+      wx:key="index"
+      bindtap="switchTab"
+      data-index="{{index}}"
+    >
+      <text class="tabbar-icon">{{item.icon}}</text>
+      <text class="tabbar-text" style="{{selected === index ? 'color:' + themeColor + ';font-weight:600' : ''}}">{{item.text}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,37 @@
+/**
+ * 价格格式化工具
+ * 数据库价格单位是分，展示时转换为元
+ */
+
+function formatPrice(price, decimals) {
+  if (price === null || price === undefined || isNaN(price)) {
+    return '0.00';
+  }
+  var yuan = parseFloat(price) / 100;
+  var d = decimals !== undefined ? decimals : 2;
+  return yuan.toFixed(d);
+}
+
+function formatPriceWithCommas(price) {
+  if (price === null || price === undefined || isNaN(price)) {
+    return '0.00';
+  }
+  var yuan = parseFloat(price) / 100;
+  var str = yuan.toFixed(2);
+  var parts = str.split('.');
+  var intPart = parts[0];
+  var result = '';
+  var len = intPart.length;
+  for (var i = 0; i < len; i++) {
+    if (i > 0 && (len - i) % 3 === 0) {
+      result += ',';
+    }
+    result += intPart.charAt(i);
+  }
+  return result + '.' + parts[1];
+}
+
+module.exports = {
+  formatPrice: formatPrice,
+  formatPriceWithCommas: formatPriceWithCommas
+};

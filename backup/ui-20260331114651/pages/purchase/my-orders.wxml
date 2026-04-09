@@ -1,0 +1,168 @@
+<view class="container">
+  <!-- 顶部统计卡片 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{total}}</text>
+      <text class="stat-label">全部订单</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value warning">{{pendingCount}}</text>
+      <text class="stat-label">待审核</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value success">{{approvedCount}}</text>
+      <text class="stat-label">已通过</text>
+    </view>
+  </view>
+
+  <!-- 状态筛选栏 -->
+  <scroll-view class="filter-scroll" scroll-x enable-flex>
+    <view class="filter-tabs">
+      <view
+        class="tab-item {{selectedStatus === '' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status=""
+      >
+        <text>全部</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === ''}}"></view>
+      </view>
+      <view
+        class="tab-item {{selectedStatus === 'PENDING_AUDIT' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status="PENDING_AUDIT"
+      >
+        <text>待审核</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === 'PENDING_AUDIT'}}"></view>
+      </view>
+      <view
+        class="tab-item {{selectedStatus === 'APPROVED' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status="APPROVED"
+      >
+        <text>已通过</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === 'APPROVED'}}"></view>
+      </view>
+      <view
+        class="tab-item {{selectedStatus === 'REJECTED' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status="REJECTED"
+      >
+        <text>已驳回</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === 'REJECTED'}}"></view>
+      </view>
+      <view
+        class="tab-item {{selectedStatus === 'PURCHASED' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status="PURCHASED"
+      >
+        <text>已采购</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === 'PURCHASED'}}"></view>
+      </view>
+      <view
+        class="tab-item {{selectedStatus === 'DELIVERED' ? 'active' : ''}}"
+        bindtap="onStatusChange"
+        data-status="DELIVERED"
+      >
+        <text>已到货</text>
+        <view class="tab-indicator" wx:if="{{selectedStatus === 'DELIVERED'}}"></view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 订单列表 -->
+  <scroll-view
+    class="order-scroll"
+    scroll-y
+    bindscrolltolower="onLoadMore"
+    enable-back-to-top
+  >
+    <view class="order-list">
+      <view
+        class="order-card"
+        wx:for="{{orders}}"
+        wx:key="_id"
+        bindtap="onOrderTap"
+        data-id="{{item._id}}"
+      >
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="header-left">
+            <text class="order-no">{{item.order_no}}</text>
+            <text class="order-date">{{item.created_at}}</text>
+          </view>
+          <view class="status-badge status-{{item.status}}">
+            <text>{{statusText[item.status]}}</text>
+          </view>
+        </view>
+
+        <!-- 门店信息 -->
+        <view class="store-info">
+          <text class="store-name">{{item.store_name}}</text>
+          <text class="item-count">{{item.item_count}} 种商品</text>
+        </view>
+
+        <!-- 金额信息 -->
+        <view class="amount-section">
+          <view class="amount-row">
+            <view class="amount-item">
+              <text class="amount-label">提报金额</text>
+              <text class="amount-value primary">¥{{item.report_amount}}</text>
+            </view>
+            <view class="amount-item" wx:if="{{item.actual_amount > 0}}">
+              <text class="amount-label">实际金额</text>
+              <text class="amount-value">¥{{item.actual_amount}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 卡片底部操作提示 -->
+        <view class="card-footer" wx:if="{{item.status === 'REJECTED'}}">
+          <text class="reject-hint" wx:if="{{item.reject_reason}}">驳回原因：{{item.reject_reason}}</text>
+          <text class="resubmit-hint" wx:else>可重新编辑提交</text>
+        </view>
+        <view class="card-footer" wx:elif="{{item.status === 'PENDING_AUDIT'}}">
+          <text class="pending-hint">等待审核中，请耐心等待</text>
+        </view>
+        <view class="card-footer" wx:elif="{{item.status === 'DELIVERED'}}">
+          <text class="delivered-hint">已到货，感谢您的提报</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && orders.length === 0}}">
+      <view class="empty-illustration">
+        <view class="empty-box">
+          <view class="empty-doc"></view>
+          <view class="empty-line"></view>
+          <view class="empty-line short"></view>
+        </view>
+      </view>
+      <text class="empty-title">暂无提报记录</text>
+      <text class="empty-desc">点击底部"采购"开始创建采购单</text>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{hasMore && orders.length > 0}}">
+      <view class="loading-dots">
+        <view class="dot"></view>
+        <view class="dot"></view>
+        <view class="dot"></view>
+      </view>
+      <text>加载更多</text>
+    </view>
+
+    <!-- 全部加载完毕 -->
+    <view class="load-complete" wx:if="{{!hasMore && orders.length > 0}}">
+      <text>— 已加载全部 {{orders.length}} 条订单 —</text>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 加载遮罩 -->
+  <view class="loading-mask" wx:if="{{loading && orders.length === 0}}"></view>
+</view>

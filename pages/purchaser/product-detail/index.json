@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "商品详情",
+  "usingComponents": {
+    "cart-float-bar": "/components/cart-float-bar/index"
+  }
+}

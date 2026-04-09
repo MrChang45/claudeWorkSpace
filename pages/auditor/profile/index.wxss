@@ -1,0 +1,415 @@
+/**
+ * @fileOverview 审核岗我的页面样式
+ * @description 用户信息 + 概览 + 待办 + 快捷入口 + 菜单，amber主题
+ */
+
+.container {
+  min-height: 100vh;
+  background: #F5F5F5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 顶部用户信息 ==================== */
+.user-header {
+  background: linear-gradient(180deg, #D97706 0%, #B45309 100%);
+  padding: 40rpx 32rpx 56rpx;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.role-tag {
+  position: absolute;
+  bottom: -6rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4rpx 16rpx;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 600;
+  border-radius: 10rpx;
+  white-space: nowrap;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 10rpx;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.meta-item {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ==================== 本月概览 ==================== */
+.overview-card {
+  background: #FFFFFF;
+  margin: -32rpx 24rpx 20rpx;
+  border-radius: 24rpx;
+  padding: 28rpx 32rpx;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.overview-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.overview-month {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.overview-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 20rpx 0;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-radius: 16rpx;
+}
+
+.overview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.overview-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 6rpx;
+}
+
+.overview-value.pending { color: #F59E0B; }
+.overview-value.success { color: #10B981; }
+.overview-value.danger { color: #EF4444; }
+.overview-value.info { color: #3B82F6; }
+
+.overview-label {
+  font-size: 22rpx;
+  color: #B45309;
+}
+
+.overview-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: linear-gradient(180deg, transparent, #F59E0B, transparent);
+}
+
+/* ==================== 通用 section header ==================== */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 0 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.section-badge {
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 8rpx;
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+  border-radius: 18rpx;
+  text-align: center;
+  line-height: 36rpx;
+}
+
+/* ==================== 待办事项 ==================== */
+.todo-section {
+  padding: 0 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.todo-list {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-item:active {
+  background: #F9FAFB;
+}
+
+.todo-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+
+.todo-dot.danger { background: #EF4444; }
+.todo-dot.warning { background: #F59E0B; }
+.todo-dot.info { background: #3B82F6; }
+
+.todo-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-text {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 4rpx;
+}
+
+.todo-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.todo-arrow {
+  font-size: 32rpx;
+  color: #D1D5DB;
+  margin-left: 12rpx;
+}
+
+/* ==================== 快捷入口 ==================== */
+.shortcut-section {
+  padding: 0 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.shortcut-grid {
+  display: flex;
+  gap: 16rpx;
+}
+
+.shortcut-item {
+  flex: 1;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.shortcut-item:active {
+  transform: scale(0.96);
+}
+
+.shortcut-icon-wrap {
+  position: relative;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4rpx;
+}
+
+.shortcut-icon-wrap.pending {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+}
+
+.shortcut-icon-wrap.history {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+}
+
+.shortcut-icon-wrap.list {
+  background: linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%);
+}
+
+.shortcut-icon {
+  font-size: 40rpx;
+}
+
+.shortcut-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 6rpx;
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 700;
+  border-radius: 16rpx;
+  text-align: center;
+  line-height: 32rpx;
+}
+
+.shortcut-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.shortcut-desc {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+/* ==================== 功能菜单 ==================== */
+.menu-section {
+  padding: 0 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.menu-item:first-child {
+  border-radius: 20rpx 20rpx 0 0;
+}
+
+.menu-item:last-child {
+  border-radius: 0 0 20rpx 20rpx;
+  border-bottom: none;
+}
+
+.menu-item:only-child {
+  border-radius: 20rpx;
+}
+
+.menu-item:active {
+  background: #F9FAFB;
+}
+
+.menu-icon-wrap {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.menu-icon-wrap.clean {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+}
+
+.menu-icon {
+  font-size: 32rpx;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+.menu-arrow {
+  font-size: 32rpx;
+  color: #D1D5DB;
+}
+
+/* ==================== 退出登录 ==================== */
+.logout-section {
+  padding: 20rpx 24rpx;
+  text-align: center;
+}
+
+.logout-btn {
+  height: 88rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #EF4444;
+  border: 1rpx solid #F3F4F6;
+}
+
+.logout-btn:active {
+  background: #FEF2F2;
+}
+
+.version-text {
+  display: block;
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 24rpx;
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder {
+  height: 160rpx;
+}

@@ -1,0 +1,12 @@
+<view class="tab-bar" style="background-color: {{backgroundColor}}; border-top: 1rpx solid #e5e5e5;">
+  <view
+    class="tab-item {{currentSelected === index ? 'active' : ''}}"
+    wx:for="{{tabs}}"
+    wx:key="index"
+    data-index="{{index}}"
+    bindtap="onTabTap"
+  >
+    <text class="tab-icon">{{item.icon}}</text>
+    <text class="tab-text" style="color: {{currentSelected === index ? selectedColor : color}}">{{item.text}}</text>
+  </view>
+</view>

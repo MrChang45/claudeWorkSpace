@@ -1,0 +1,334 @@
+/**
+ * @fileOverview 审核账户页面样式
+ * @description Refined Professional Design - 深海蓝绿主题
+ */
+
+.container {
+  min-height: 100vh;
+  background-color: var(--gray-50);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 页面标题 */
+.page-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 32rpx 24rpx 80rpx;
+  border-radius: 0 0 48rpx 48rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: -60rpx;
+  right: -60rpx;
+  width: 200rpx;
+  height: 200rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+}
+
+.header-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.header-subtitle {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.7);
+  position: relative;
+  z-index: 1;
+}
+
+/* 统计栏 */
+.stats-bar {
+  display: flex;
+  padding: 24rpx;
+  margin-top: -48rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 40rpx;
+  background: #FFFFFF;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-number {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+}
+
+/* 待审核列表 */
+.audit-list {
+  padding: 0 24rpx 24rpx;
+}
+
+.audit-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s ease;
+}
+
+.audit-card:active {
+  transform: scale(0.99);
+}
+
+.audit-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.avatar-text {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  display: block;
+  font-size: var(--font-size);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4rpx;
+}
+
+.user-phone {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.role-badge {
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.role-badge.role-SUPER_ADMIN {
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+}
+
+.role-badge.role-SHOP_ASSISTANT {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+}
+
+.role-badge.role-SHOP_MANAGER {
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+}
+
+.role-badge.role-AUDITOR {
+  background: linear-gradient(135deg, var(--warning) 0%, #D97706 100%);
+}
+
+.role-badge.role-PURCHASER {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+}
+
+.role-badge.role-BOSS {
+  background: linear-gradient(135deg, var(--info) 0%, #2563EB 100%);
+}
+
+/* 详情信息 */
+.audit-detail {
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.detail-row:last-child {
+  margin-bottom: 0;
+}
+
+.detail-icon {
+  font-size: 24rpx;
+  margin-right: 10rpx;
+}
+
+.detail-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* 驳回原因输入 */
+.reject-reason {
+  margin-bottom: 20rpx;
+}
+
+.reason-input {
+  width: 100%;
+  height: 80rpx;
+  background: var(--warning-bg);
+  border: 2rpx solid var(--warning);
+  border-radius: var(--radius);
+  padding: 0 20rpx;
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.reason-placeholder {
+  color: var(--warning);
+  font-size: var(--font-size);
+}
+
+/* 操作按钮 */
+.audit-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-reject,
+.btn-approve {
+  flex: 1;
+  height: 80rpx;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-reject {
+  background: var(--gray-100);
+  color: var(--text-secondary);
+}
+
+.btn-reject.btn-active {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.btn-approve {
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 16rpx rgba(16, 185, 129, 0.3);
+}
+
+.btn-approve:active {
+  transform: scale(0.96);
+}
+
+.btn-approve[disabled] {
+  background: var(--gray-300);
+  box-shadow: none;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.6;
+}
+
+.empty-text {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12rpx;
+}
+
+.empty-subtext {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* 加载状态 */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 60rpx 0;
+}
+
+.loading-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* 底部占位 */
+.bottom-placeholder {
+  height: 60rpx;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-header {
+  animation: fadeInUp 0.4s ease;
+}
+
+.stats-bar {
+  animation: fadeInUp 0.4s ease 0.1s both;
+}
+
+.audit-list {
+  animation: fadeInUp 0.4s ease 0.2s both;
+}

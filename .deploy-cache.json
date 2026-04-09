@@ -1,0 +1,197 @@
+{
+  "deployed": {
+    "audit-auditOrder": {
+      "mtime": 1774605324496.9932,
+      "deployedAt": "2026-04-01T10:39:15.974Z"
+    },
+    "audit-getAuditHistory": {
+      "mtime": 1774600259755.34,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "audit-getPendingAuditOrders": {
+      "mtime": 1774600264232.3308,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "auth-getUserInfo": {
+      "mtime": 1774593268584.292,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "auth-login": {
+      "mtime": 1774591470150.4146,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "auth-logout": {
+      "mtime": 1774593343897.024,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "auth-register": {
+      "mtime": 1774593223075.713,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "category-createCategory": {
+      "mtime": 1774601118236.4355,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "category-getCategoryList": {
+      "mtime": 1774601124185.8389,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "category-updateCategory": {
+      "mtime": 1774601128684.936,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-batchImport": {
+      "mtime": 1774926183206.104,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-batchUpdateImageUrl": {
+      "mtime": 1774949761788.2222,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-checkUpdate": {
+      "mtime": 1774935891649.686,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-createProduct": {
+      "mtime": 1774601140397.0896,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-getAllProducts": {
+      "mtime": 1774941141607.176,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-getImportTemplate": {
+      "mtime": 1774866974444.2483,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-getProductDetail": {
+      "mtime": 1774601150409.4092,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-getProductList": {
+      "mtime": 1774601146154.0803,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-importProducts": {
+      "mtime": 1774867054065.6711,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-updateImageUrls": {
+      "mtime": 1774928716945.1895,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "product-updateProduct": {
+      "mtime": 1774601154455.3267,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchase-createPurchaseOrder": {
+      "mtime": 1775038250660.8918,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchase-getMyPurchaseOrders": {
+      "mtime": 1774601170619.064,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchase-getPurchaseOrderDetail": {
+      "mtime": 1775038275733.9297,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchase-resubmitPurchaseOrder": {
+      "mtime": 1774601177964.8933,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchasing-executePurchase": {
+      "mtime": 1775014558818.3616,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchasing-getAllPurchaseOrders": {
+      "mtime": 1774601204508.139,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "purchasing-markDelivered": {
+      "mtime": 1775014602876.2793,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "report-getBossDashboard": {
+      "mtime": 1774600167222.2776,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "report-getMonthlyReport": {
+      "mtime": 1774600195628.3696,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "report-getMultiDimensionReport": {
+      "mtime": 1774600199184.0005,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "report-getStorePurchaseStats": {
+      "mtime": 1774605419418.1992,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "store-createStore": {
+      "mtime": 1774601086881.4175,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "store-getStoreList": {
+      "mtime": 1774601090930.425,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "store-initHeadquarters": {
+      "mtime": 1775038839675.8281,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "store-updateStore": {
+      "mtime": 1774601095460.965,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "sync-checkDataVersion": {
+      "mtime": 1774599871933.2656,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "sync-syncBaseData": {
+      "mtime": 1774599926059.1921,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "system-getPermissionConfig": {
+      "mtime": 1774601222999.3416,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "system-getSystemConfig": {
+      "mtime": 1774601227014.5193,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "system-updatePermissionConfig": {
+      "mtime": 1774601230481.7004,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "system-updateSystemConfig": {
+      "mtime": 1774601234257.05,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-auditRegisterUser": {
+      "mtime": 1774601070798.6863,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-createUser": {
+      "mtime": 1775039868869.088,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-disableUser": {
+      "mtime": 1774601000333.512,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-getUserList": {
+      "mtime": 1774601056157.6624,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-updatePassword": {
+      "mtime": 1774861132712.079,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    },
+    "user-updateUser": {
+      "mtime": 1774604148854.4817,
+      "deployedAt": "2026-04-01T10:39:15.977Z"
+    }
+  },
+  "lastDeploy": "2026-04-01T10:39:15.977Z"
+}

@@ -1,0 +1,40 @@
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  height: 100rpx;
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: #ffffff;
+  z-index: 1000;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+}
+
+.tab-icon {
+  font-size: 44rpx;
+  line-height: 48rpx;
+  text-align: center;
+}
+
+.tab-text {
+  font-size: 22rpx;
+  margin-top: 2rpx;
+  text-align: center;
+}
+
+.tab-item.active {
+  opacity: 1;
+}
+
+.tab-item:not(.active) {
+  opacity: 0.7;
+}

@@ -1,0 +1,390 @@
+/**
+ * @fileOverview 店员采购清单页面样式
+ * @description 展示购物车商品，支持数量调整和提交
+ */
+
+.container {
+  min-height: 100vh;
+  background: #F5F5F5;
+  padding-bottom: 180rpx;
+}
+
+/* ==================== 草稿入口 ==================== */
+.draft-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20rpx 24rpx 0;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+  border-radius: 12rpx;
+  border: 1rpx solid #FDE68A;
+}
+
+.draft-entry-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.draft-entry-icon {
+  font-size: 32rpx;
+}
+
+.draft-entry-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #92400E;
+}
+
+.draft-entry-arrow {
+  font-size: 26rpx;
+  color: #B45309;
+  font-weight: 500;
+}
+
+/* ==================== 草稿列表 ==================== */
+.draft-list {
+  padding: 0 24rpx;
+  margin-top: 16rpx;
+}
+
+.draft-item {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid #F3F4F6;
+}
+
+.draft-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.draft-time {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.draft-amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #EF4444;
+}
+
+.draft-summary {
+  font-size: 24rpx;
+  color: #6B7280;
+  margin-top: 8rpx;
+}
+
+.draft-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F3F4F6;
+}
+
+.draft-btn {
+  flex: 1;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 500;
+  border-radius: 8rpx;
+}
+
+.draft-btn:active {
+  transform: scale(0.96);
+}
+
+.draft-btn.edit {
+  color: #0D9488;
+  background: #F0FDFA;
+  border: 1rpx solid #99F6E4;
+}
+
+.draft-btn.submit {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+}
+
+.draft-btn.delete {
+  color: #EF4444;
+  background: #FEF2F2;
+  border: 1rpx solid #FECACA;
+}
+
+/* ==================== 商品列表 ==================== */
+.cart-list {
+  padding: 20rpx 24rpx;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid #F3F4F6;
+}
+
+/* 商品图片 */
+.item-image-wrap {
+  width: 140rpx;
+  height: 140rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background: #F9FAFB;
+}
+
+.item-image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 商品信息 */
+.item-info {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+
+.meta-brand {
+  font-size: 22rpx;
+  color: #6B7280;
+  background: #F3F4F6;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+.meta-spec {
+  font-size: 22rpx;
+  color: #0D9488;
+  font-weight: 500;
+}
+
+.item-price {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #EF4444;
+  margin-top: 10rpx;
+}
+
+/* 右侧数量控制 */
+.item-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 16rpx;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+}
+
+.qty-btn {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 10rpx;
+  background: #F3F4F6;
+  color: #374151;
+  border: 1rpx solid #E5E7EB;
+}
+
+.qty-btn:active {
+  transform: scale(0.9);
+}
+
+.qty-btn.disabled {
+  opacity: 0.4;
+}
+
+.qty-btn.plus {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 4rpx 10rpx rgba(13, 148, 136, 0.25);
+}
+
+.qty-value {
+  min-width: 56rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.item-subtotal {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 8rpx;
+}
+
+.delete-btn {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #EF4444;
+  padding: 4rpx 12rpx;
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 0;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.4;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #6B7280;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #9CA3AF;
+  margin-bottom: 48rpx;
+}
+
+.go-shopping-btn {
+  padding: 20rpx 64rpx;
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 40rpx;
+  box-shadow: 0 6rpx 20rpx rgba(13, 148, 136, 0.3);
+}
+
+.go-shopping-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==================== 底部结算栏 ==================== */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 28rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 100;
+}
+
+.total-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.total-label {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.total-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.total-amount {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #EF4444;
+}
+
+.total-count {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-save {
+  padding: 0 32rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #0D9488;
+  background: #FFFFFF;
+  border: 2rpx solid #0D9488;
+  border-radius: 38rpx;
+}
+
+.btn-save:active {
+  background: #F0FDFA;
+  transform: scale(0.96);
+}
+
+.btn-submit {
+  padding: 0 40rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  border-radius: 38rpx;
+  box-shadow: 0 4rpx 16rpx rgba(13, 148, 136, 0.3);
+}
+
+.btn-submit:active {
+  transform: scale(0.96);
+}

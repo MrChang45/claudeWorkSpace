@@ -1,0 +1,252 @@
+/**
+ * @fileOverview 采购岗-全部采购单列表样式
+ */
+
+/* ==================== 筛选区域 ==================== */
+.filter-section {
+  background: var(--bg-surface);
+  padding: var(--space) var(--space-lg);
+  margin-bottom: var(--space);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.status-tabs {
+  display: flex;
+  white-space: nowrap;
+  padding-bottom: var(--space);
+  margin-bottom: var(--space-sm);
+  border-bottom: 1rpx solid var(--border-light);
+}
+
+.status-tab {
+  display: inline-flex;
+  padding: 10rpx 24rpx;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+  margin-right: var(--space-sm);
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.status-tab.active {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.filter-picker {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  background: var(--gray-100);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.filter-text {
+  font-size: var(--font-size-xs);
+}
+
+.filter-arrow {
+  font-size: 18rpx;
+  color: var(--text-tertiary);
+}
+
+.filter-sep {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+/* ==================== 统计栏 ==================== */
+.summary-bar {
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--gray-100);
+}
+
+.summary-text {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+/* ==================== 订单列表 ==================== */
+.order-list {
+  padding: 0 var(--space-lg);
+}
+
+.order-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  margin-bottom: var(--space);
+  box-shadow: var(--shadow);
+  border: 1rpx solid var(--border-light);
+  transition: all 0.2s ease;
+}
+
+.order-card:active {
+  transform: scale(0.99);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1rpx solid var(--border-light);
+}
+
+.card-store {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.store-icon {
+  font-size: var(--font-size);
+}
+
+.store-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ==================== 卡片内容 ==================== */
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4rpx 0;
+}
+
+.info-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+.info-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.info-value.amount {
+  font-weight: 600;
+  letter-spacing: -0.5rpx;
+}
+
+.info-value.primary {
+  color: var(--primary);
+}
+
+.info-value.success {
+  color: var(--success);
+}
+
+.info-value.danger {
+  color: var(--error);
+}
+
+/* ==================== 卡片底部 ==================== */
+.card-footer {
+  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: 1rpx solid var(--border-light);
+  text-align: right;
+}
+
+.action-hint {
+  font-size: var(--font-size-sm);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* ==================== 加载状态 ==================== */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2xl);
+}
+
+.loading-text {
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* ==================== 加载更多 ==================== */
+.load-more {
+  text-align: center;
+  padding: var(--space-lg);
+}
+
+.load-more-text {
+  font-size: var(--font-size-sm);
+  color: var(--primary);
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder {
+  height: 140rpx;
+}
+
+/* ==================== 状态标签 ==================== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.tag-primary {
+  background: linear-gradient(135deg, var(--primary-bg) 0%, #E0F2F1 100%);
+  color: var(--primary);
+}
+
+.tag-success {
+  background: linear-gradient(135deg, var(--success-bg) 0%, #E8F5EF 100%);
+  color: var(--success);
+}
+
+.tag-warning {
+  background: linear-gradient(135deg, var(--warning-bg) 0%, #FEF3DC 100%);
+  color: var(--warning);
+}
+
+.tag-error {
+  background: linear-gradient(135deg, var(--error-bg) 0%, #FEE8E8 100%);
+  color: var(--error);
+}
+
+.tag-info {
+  background: linear-gradient(135deg, var(--info-bg) 0%, #E8EEFC 100%);
+  color: var(--info);
+}
+
+.tag-gray {
+  background: var(--gray-100);
+  color: var(--gray-600);
+}

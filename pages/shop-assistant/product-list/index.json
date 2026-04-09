@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "商品列表",
+  "disableScroll": true,
+  "usingComponents": {
+    "cart-float-bar": "/components/cart-float-bar/index",
+    "custom-tabbar": "/components/custom-tabbar/index"
+  }
+}

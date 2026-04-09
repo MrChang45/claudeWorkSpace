@@ -1,0 +1,122 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">老板工作台</view>
+    <view class="header-date">{{currentDate}}</view>
+  </view>
+
+  <!-- 今日概览 -->
+  <view class="stats-section">
+    <view class="stats-title">今日概览</view>
+    <view class="stats-grid">
+      <view class="stat-card">
+        <view class="stat-icon bg-blue">📝</view>
+        <view class="stat-info">
+          <text class="stat-number">{{today.new_orders}}</text>
+          <text class="stat-label">新增订单</text>
+        </view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-icon bg-orange">⏳</view>
+        <view class="stat-info">
+          <text class="stat-number warning">{{today.pending_audit}}</text>
+          <text class="stat-label">待审核</text>
+        </view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-icon bg-green">✅</view>
+        <view class="stat-info">
+          <text class="stat-number success">{{today.approved}}</text>
+          <text class="stat-label">已通过</text>
+        </view>
+      </view>
+      <view class="stat-card">
+        <view class="stat-icon bg-purple">🛒</view>
+        <view class="stat-info">
+          <text class="stat-number">{{today.pending_purchase}}</text>
+          <text class="stat-label">待采购</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 本月统计 -->
+  <view class="month-section">
+    <view class="month-card">
+      <view class="month-header">
+        <text class="month-title">本月统计</text>
+        <text class="month-label">{{currentMonth}}</text>
+      </view>
+      <view class="month-stats">
+        <view class="month-stat">
+          <text class="month-stat-label">提报金额</text>
+          <text class="month-stat-value primary">¥{{month.report_amount}}</text>
+        </view>
+        <view class="month-stat-divider"></view>
+        <view class="month-stat">
+          <text class="month-stat-label">实际金额</text>
+          <text class="month-stat-value">¥{{month.actual_amount}}</text>
+        </view>
+        <view class="month-stat-divider"></view>
+        <view class="month-stat">
+          <text class="month-stat-label">差异率</text>
+          <text class="month-stat-value {{diffRateClass}}">{{diffRate}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 年度趋势 -->
+  <view class="trend-section">
+    <view class="section-header">
+      <text class="section-title">年度趋势</text>
+      <text class="section-more" bindtap="goToReport">更多 ></text>
+    </view>
+    <view class="trend-card">
+      <!-- 简易柱状图 -->
+      <view class="bar-chart">
+        <view class="bar-item" wx:for="{{trendData}}" wx:key="month">
+          <view class="bar-wrapper">
+            <view class="bar bar-report" style="height: {{item.reportHeight}}%"></view>
+            <view class="bar bar-actual" style="height: {{item.actualHeight}}%"></view>
+          </view>
+          <text class="bar-label">{{item.monthShort}}</text>
+        </view>
+      </view>
+      <view class="trend-legend">
+        <view class="legend-item">
+          <view class="legend-dot report"></view>
+          <text class="legend-text">提报</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot actual"></view>
+          <text class="legend-text">实际</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-section">
+    <view class="section-header">
+      <text class="section-title">快捷操作</text>
+    </view>
+    <view class="quick-grid">
+      <view class="quick-card" bindtap="goToApproval">
+        <view class="quick-icon bg-orange">📋</view>
+        <text class="quick-text">待审核订单</text>
+        <text class="quick-badge" wx:if="{{today.pending_audit > 0}}">{{today.pending_audit}}</text>
+      </view>
+      <view class="quick-card" bindtap="goToReport">
+        <view class="quick-icon bg-blue">📊</view>
+        <text class="quick-text">门店报表</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

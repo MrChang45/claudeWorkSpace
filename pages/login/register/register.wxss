@@ -1,0 +1,140 @@
+/**
+ * @fileOverview 注册页面样式
+ * @description Refined Editorial Design - 精致编辑风格
+ */
+
+.container {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  padding: 48rpx 40rpx;
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+/* ==================== 表单区域 ==================== */
+.form-section {
+  background-color: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 40rpx 32rpx;
+  box-shadow: var(--shadow-sm);
+  border: 1rpx solid var(--border-light);
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+  position: relative;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  background: var(--gray-50);
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  background: #FFFFFF;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4rpx rgba(13, 148, 136, 0.08);
+}
+
+.form-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.picker-value {
+  height: 88rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size);
+  line-height: 88rpx;
+  color: var(--text-primary);
+  background: var(--gray-50);
+  transition: all 0.2s ease;
+}
+
+.picker-value:active {
+  background: var(--gray-100);
+  border-color: var(--primary);
+}
+
+/* ==================== 提交按钮 ==================== */
+.submit-btn {
+  margin-top: 32rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: #fff;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-primary);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  letter-spacing: 1rpx;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 16rpx rgba(13, 148, 136, 0.2);
+}
+
+/* ==================== 登录链接 ==================== */
+.login-link {
+  margin-top: 40rpx;
+  text-align: center;
+}
+
+.login-link text {
+  color: var(--primary);
+  font-size: var(--font-size);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-section {
+  animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.submit-btn {
+  animation: fadeInUp 0.4s ease 0.1s both;
+}
+
+.login-link {
+  animation: fadeInUp 0.4s ease 0.2s both;
+}

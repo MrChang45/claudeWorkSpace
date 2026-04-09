@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "全部采购单",
+  "usingComponents": {
+    "custom-tabbar": "/components/custom-tabbar/index"
+  },
+  "enablePullDownRefresh": true
+}

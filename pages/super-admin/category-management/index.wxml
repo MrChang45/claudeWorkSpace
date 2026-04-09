@@ -1,0 +1,180 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">类别管理</view>
+    <view class="header-subtitle">管理商品类别（新增/编辑/删除）</view>
+  </view>
+
+  <!-- 搜索和操作栏 -->
+  <view class="action-bar">
+    <view class="search-wrap">
+      <input
+        class="search-input"
+        type="text"
+        placeholder="搜索类别名称或编号"
+        placeholder-class="placeholder"
+        value="{{searchKey}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearch"
+      />
+      <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+    <view class="add-btn" bindtap="onAddCategory">
+      <text>+</text>
+    </view>
+  </view>
+
+  <!-- 类别列表 -->
+  <view class="category-list">
+    <view class="category-card" wx:for="{{categoryList}}" wx:key="_id">
+      <view class="category-info">
+        <view class="category-name-row">
+          <text class="category-name">{{item.name}}</text>
+          <view class="status-badge status-{{item.status}}">
+            <text>{{item.status === 'ENABLED' ? '启用' : '禁用'}}</text>
+          </view>
+        </view>
+        <view class="category-meta">
+          <text class="category-no">编号: {{item.category_no}}</text>
+          <text class="category-type">{{item.category_type === 'COSMETIC' ? '化妆品类' : '门店经营类'}}</text>
+        </view>
+        <view class="category-meta">
+          <text class="sort-order">排序: {{item.sort_order || 0}}</text>
+        </view>
+      </view>
+      <view class="category-actions">
+        <view class="action-btn edit-btn" bindtap="onEditCategory" data-category="{{item}}">
+          <text>编辑</text>
+        </view>
+        <view class="action-btn delete-btn" bindtap="onDeleteCategory" data-category="{{item}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{categoryList.length === 0 && !loading}}">
+      <text class="empty-icon">📂</text>
+      <text class="empty-text">暂无类别数据</text>
+      <view class="empty-btn" bindtap="onAddCategory">新增类别</view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+</view>
+
+<!-- 编辑弹窗 -->
+<view class="modal-mask" wx:if="{{showEditModal}}" bindtap="onCloseModal">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">{{editingCategory ? '编辑类别' : '新增类别'}}</text>
+      <view class="modal-close" bindtap="onCloseModal">×</view>
+    </view>
+
+    <view class="modal-body">
+      <!-- 类别编号 -->
+      <view class="form-item" wx:if="{{!editingCategory}}">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>类别编号</text>
+        </view>
+        <input
+          class="form-input"
+          type="text"
+          placeholder="请输入类别编号"
+          placeholder-class="placeholder"
+          value="{{formData.categoryNo}}"
+          data-field="categoryNo"
+          bindinput="onFormInput"
+          maxlength="50"
+        />
+      </view>
+
+      <!-- 类别名称 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>类别名称</text>
+        </view>
+        <input
+          class="form-input"
+          type="text"
+          placeholder="请输入类别名称"
+          placeholder-class="placeholder"
+          value="{{formData.name}}"
+          data-field="name"
+          bindinput="onFormInput"
+          maxlength="100"
+        />
+      </view>
+
+      <!-- 类别类型 -->
+      <view class="form-item" wx:if="{{!editingCategory}}">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>类别类型</text>
+        </view>
+        <picker
+          mode="selector"
+          range="{{categoryTypes}}"
+          range-key="label"
+          value="{{formData.categoryType}}"
+          data-field="categoryType"
+          bindchange="onFormInput"
+        >
+          <view class="picker-value">
+            {{formData.categoryType === 'COSMETIC' ? '化妆品类' : '门店经营类'}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 排序 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text>排序</text>
+        </view>
+        <input
+          class="form-input"
+          type="number"
+          placeholder="数字越小越靠前"
+          placeholder-class="placeholder"
+          value="{{formData.sortOrder}}"
+          data-field="sortOrder"
+          bindinput="onFormInput"
+        />
+      </view>
+
+      <!-- 状态 -->
+      <view class="form-item" wx:if="{{editingCategory}}">
+        <view class="form-label">
+          <text>状态</text>
+        </view>
+        <picker
+          mode="selector"
+          range="{{[{value:'ENABLED',label:'启用'},{value:'DISABLED',label:'禁用'}]}}"
+          range-key="label"
+          value="{{formData.status}}"
+          data-field="status"
+          bindchange="onFormInput"
+        >
+          <view class="picker-value">
+            {{formData.status === 'ENABLED' ? '启用' : '禁用'}}
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="onCloseModal">取消</button>
+      <button class="btn-confirm" bindtap="onSubmit" disabled="{{loading}}">
+        {{loading ? '处理中...' : '确认'}}
+      </button>
+    </view>
+  </view>
+</view>

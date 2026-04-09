@@ -1,0 +1,259 @@
+/**
+ * @fileOverview 新增账户页面样式
+ * @description Refined Editorial Design - 精致编辑风格
+ */
+
+.container {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 页面标题 ==================== */
+.page-header {
+  background: linear-gradient(165deg, var(--primary) 0%, var(--primary-dark) 50%, #065E56 100%);
+  padding: 32rpx 24rpx;
+  padding-top: calc(env(safe-area-inset-top) + 32rpx);
+  border-radius: 0 0 64rpx 64rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: -100rpx;
+  right: -80rpx;
+  width: 300rpx;
+  height: 300rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+}
+
+.page-header::after {
+  content: '';
+  position: absolute;
+  bottom: -80rpx;
+  left: -60rpx;
+  width: 200rpx;
+  height: 200rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 50%;
+}
+
+.header-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.5rpx;
+}
+
+.header-subtitle {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.7);
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== 表单区域 ==================== */
+.form-section {
+  padding: 24rpx;
+  margin-top: -24rpx;
+}
+
+.form-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1rpx solid var(--border-light);
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  min-height: 100rpx;
+  border-bottom: 1rpx solid var(--border-light);
+  transition: background-color 0.2s ease;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-item:active {
+  background-color: var(--gray-50);
+}
+
+.form-item.hidden {
+  display: none;
+}
+
+/* 标签 */
+.form-label {
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.label-text {
+  font-size: var(--font-size);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* 输入控件容器 */
+.form-control {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 16rpx;
+}
+
+/* 输入框 */
+.form-input {
+  flex: 1;
+  height: 72rpx;
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  background: #FFFFFF;
+  border: 2rpx solid var(--primary);
+  box-shadow: 0 0 0 4rpx rgba(13, 148, 136, 0.08);
+}
+
+.placeholder {
+  color: var(--text-tertiary);
+  font-size: var(--font-size);
+}
+
+/* Picker 样式 */
+.form-picker {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  padding: 20rpx 20rpx;
+  min-height: 72rpx;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.form-picker:active {
+  background: var(--gray-100);
+}
+
+.picker-placeholder {
+  font-size: var(--font-size);
+  color: var(--text-tertiary);
+}
+
+.picker-value {
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.picker-arrow {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+  margin-left: 12rpx;
+}
+
+/* ==================== 提示信息 ==================== */
+.tip-card {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  margin-top: 16rpx;
+  background: linear-gradient(135deg, var(--info-bg) 0%, #E8EEFC 100%);
+  border-radius: var(--radius-md);
+  border: 1rpx solid var(--info);
+}
+
+.tip-icon {
+  font-size: var(--font-size);
+  margin-right: 12rpx;
+}
+
+.tip-text {
+  font-size: var(--font-size-sm);
+  color: var(--info);
+  font-weight: 500;
+}
+
+/* ==================== 提交按钮 ==================== */
+.submit-section {
+  padding: 32rpx 24rpx;
+}
+
+.btn-submit {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border: none;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-primary);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-submit:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 16rpx rgba(13, 148, 136, 0.2);
+}
+
+.btn-disabled {
+  background: var(--gray-300);
+  box-shadow: none;
+}
+
+.btn-text {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 1rpx;
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder {
+  height: 100rpx;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-header {
+  animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.form-section {
+  animation: fadeInUp 0.4s ease 0.1s both;
+}
+
+.submit-section {
+  animation: fadeInUp 0.4s ease 0.2s both;
+}

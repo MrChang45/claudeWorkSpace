@@ -1,0 +1,191 @@
+/* ============================================
+   新增账户页面 - Industrial/Utilitarian 风格
+   ============================================ */
+
+.container {
+  min-height: 100vh;
+  background: #F0F2F5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ============================================
+   页面标题
+   ============================================ */
+.page-header {
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  padding: 32rpx 24rpx 48rpx;
+  border-radius: 0 0 32rpx 32rpx;
+}
+
+.header-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8rpx;
+}
+
+.header-subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ============================================
+   表单区域
+   ============================================ */
+.form-section {
+  padding: 24rpx;
+  margin-top: -24rpx;
+}
+
+.form-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  min-height: 100rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-item.hidden {
+  display: none;
+}
+
+/* 标签 */
+.form-label {
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.label-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1A1A2E;
+}
+
+/* 输入控件容器 */
+.form-control {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding-left: 16rpx;
+}
+
+/* 输入框 */
+.form-input {
+  flex: 1;
+  height: 72rpx;
+  font-size: 28rpx;
+  color: #1A1A2E;
+  background: #F9FAFB;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+}
+
+.placeholder {
+  color: #9CA3AF;
+  font-size: 28rpx;
+}
+
+/* Picker 样式 */
+.form-picker {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #F9FAFB;
+  border-radius: 12rpx;
+  padding: 20rpx 20rpx;
+  min-height: 72rpx;
+  box-sizing: border-box;
+}
+
+.picker-placeholder {
+  font-size: 28rpx;
+  color: #9CA3AF;
+}
+
+.picker-value {
+  font-size: 28rpx;
+  color: #1A1A2E;
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+/* ============================================
+   提示信息
+   ============================================ */
+.tip-card {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  margin-top: 16rpx;
+  background: #EFF6FF;
+  border-radius: 12rpx;
+  border: 1rpx solid #BFDBFE;
+}
+
+.tip-icon {
+  font-size: 28rpx;
+  margin-right: 12rpx;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #2563EB;
+}
+
+/* ============================================
+   提交按钮
+   ============================================ */
+.submit-section {
+  padding: 32rpx 24rpx;
+}
+
+.btn-submit {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  border: none;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(220, 38, 38, 0.3);
+}
+
+.btn-submit:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 16rpx rgba(220, 38, 38, 0.3);
+}
+
+.btn-disabled {
+  background: #D1D5DB;
+  box-shadow: none;
+}
+
+.btn-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* ============================================
+   底部占位
+   ============================================ */
+.bottom-placeholder {
+  height: 120rpx;
+}

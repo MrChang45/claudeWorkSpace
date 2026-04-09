@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "custom-tabbar": "/components/custom-tabbar/index"
+  },
+  "navigationBarTitleText": "待审批",
+  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTextStyle": "white"
+}

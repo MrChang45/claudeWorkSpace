@@ -1,0 +1,347 @@
+/**
+ * @fileOverview 老板审批页面样式
+ * @description Refined Editorial Design - 精致编辑风格
+ */
+
+.container {
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 页面标题 ==================== */
+.page-header {
+  background: linear-gradient(165deg, var(--primary) 0%, var(--primary-dark) 50%, #065E56 100%);
+  padding: 32rpx 24rpx;
+  padding-top: calc(env(safe-area-inset-top) + 32rpx);
+  border-radius: 0 0 64rpx 64rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: -100rpx;
+  right: -100rpx;
+  width: 300rpx;
+  height: 300rpx;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+}
+
+.page-header::after {
+  content: '';
+  position: absolute;
+  bottom: -60rpx;
+  left: -40rpx;
+  width: 180rpx;
+  height: 180rpx;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 50%;
+}
+
+.header-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: #FFFFFF;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.5rpx;
+}
+
+.header-count {
+  font-size: var(--font-size-sm);
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.15);
+  padding: 8rpx 20rpx;
+  border-radius: var(--radius-full);
+  position: relative;
+  z-index: 1;
+  font-weight: 500;
+}
+
+/* ==================== 筛选栏 ==================== */
+.filter-bar {
+  padding: 20rpx 24rpx;
+}
+
+.filter-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 72rpx;
+  background: #FFFFFF;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  border: 1rpx solid var(--border-light);
+  padding: 0 28rpx;
+  transition: all 0.2s ease;
+}
+
+.filter-picker:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-xs);
+}
+
+.filter-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.filter-arrow {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* ==================== 待审核列表 ==================== */
+.audit-list {
+  padding: 0 24rpx 24rpx;
+}
+
+.audit-card {
+  background: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--shadow-sm);
+  border: 1rpx solid var(--border-light);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audit-card:active {
+  transform: scale(0.99);
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--border-light);
+}
+
+.store-badge {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  background: linear-gradient(135deg, var(--info-bg) 0%, #E8EEFC 100%);
+  padding: 8rpx 18rpx;
+  border-radius: var(--radius-full);
+}
+
+.store-icon {
+  font-size: var(--font-size-sm);
+}
+
+.store-name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--info);
+}
+
+.card-time {
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
+}
+
+.card-body {
+  margin-bottom: 20rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.info-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.info-value.amount {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ==================== 驳回原因输入 ==================== */
+.reject-section {
+  margin-bottom: 20rpx;
+}
+
+.reject-input {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, var(--warning-bg) 0%, #FEF3DC 100%);
+  border: 2rpx solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 0 24rpx;
+  font-size: var(--font-size);
+  color: var(--text-primary);
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.reject-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4rpx rgba(13, 148, 136, 0.1);
+}
+
+.reject-placeholder {
+  color: var(--warning);
+  font-size: var(--font-size);
+}
+
+/* ==================== 操作按钮 ==================== */
+.card-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-reject,
+.btn-confirm-reject,
+.btn-approve {
+  flex: 1;
+  height: 84rpx;
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  letter-spacing: 0.5rpx;
+}
+
+.btn-reject {
+  flex: 0 0 auto;
+  width: 160rpx;
+  background: var(--gray-100);
+  color: var(--text-secondary);
+}
+
+.btn-reject.active {
+  background: linear-gradient(135deg, var(--error-bg) 0%, #FEE8E8 100%);
+  color: var(--error);
+}
+
+.btn-reject:active {
+  transform: scale(0.96);
+}
+
+.btn-confirm-reject {
+  background: linear-gradient(135deg, var(--error) 0%, #DC2626 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 16rpx rgba(239, 68, 68, 0.3);
+}
+
+.btn-confirm-reject.hide {
+  display: none;
+}
+
+.btn-confirm-reject:active {
+  transform: scale(0.96);
+  box-shadow: 0 2rpx 8rpx rgba(239, 68, 68, 0.2);
+}
+
+.btn-approve {
+  flex: 1;
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 16rpx rgba(16, 185, 129, 0.3);
+}
+
+.btn-approve:active {
+  transform: scale(0.96);
+  box-shadow: 0 2rpx 8rpx rgba(16, 185, 129, 0.2);
+}
+
+.btn-approve[disabled] {
+  background: var(--gray-300);
+  box-shadow: none;
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 140rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.4;
+}
+
+.empty-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12rpx;
+  letter-spacing: 0.5rpx;
+}
+
+.empty-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* ==================== 加载状态 ==================== */
+.loading-state {
+  text-align: center;
+  padding: 80rpx 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder {
+  height: 80rpx;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-header {
+  animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audit-card:nth-child(1) { animation-delay: 0ms; }
+.audit-card:nth-child(2) { animation-delay: 50ms; }
+.audit-card:nth-child(3) { animation-delay: 100ms; }
+.audit-card:nth-child(4) { animation-delay: 150ms; }
+.audit-card:nth-child(n+5) { animation-delay: 200ms; }

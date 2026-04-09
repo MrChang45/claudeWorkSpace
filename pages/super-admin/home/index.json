@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "首页",
+  "usingComponents": {
+    "sync-dialog": "/components/sync-dialog/index",
+    "custom-tabbar": "/components/custom-tabbar/index"
+  }
+}

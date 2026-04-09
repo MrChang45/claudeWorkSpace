@@ -1,0 +1,114 @@
+<view class="container {{order.status === 'PENDING_AUDIT' ? 'has-action-bar' : ''}}">
+  <!-- 顶部状态区 -->
+  <view class="status-header status-{{order.status}}">
+    <view class="status-icon-wrap">
+      <text class="status-icon">{{statusIcon[order.status]}}</text>
+    </view>
+    <text class="status-title">{{statusText[order.status]}}</text>
+    <text class="status-desc">{{statusDesc}}</text>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">订单编号</text>
+      <text class="info-value mono">{{order.order_no}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报门店</text>
+      <text class="info-value">{{order.store_name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">申请人</text>
+      <text class="info-value">{{order.applicant_name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报时间</text>
+      <text class="info-value">{{order.created_at}}</text>
+    </view>
+    <view class="info-row" wx:if="{{order.remark}}">
+      <text class="info-label">备注</text>
+      <text class="info-value remark">{{order.remark}}</text>
+    </view>
+  </view>
+
+  <!-- 金额汇总 -->
+  <view class="amount-card">
+    <text class="amount-label">提报金额</text>
+    <text class="amount-value">¥{{order.report_amount}}</text>
+  </view>
+
+  <!-- 采购明细 -->
+  <view class="items-card">
+    <view class="items-header">
+      <text class="items-title">采购明细</text>
+      <text class="items-count">{{items.length}}种商品</text>
+    </view>
+
+    <view class="items-list">
+      <view class="product-item" wx:for="{{items}}" wx:key="_id">
+        <view class="item-image-wrap">
+          <image
+            class="item-image"
+            src="{{item.imageMap || item.image_url || '/images/default-product.png'}}"
+            mode="aspectFill"
+            binderror="onItemImageError"
+            data-index="{{index}}"
+          />
+        </view>
+        <view class="item-detail">
+          <text class="item-name">{{item.product_name}}</text>
+          <view class="item-spec-row">
+            <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
+            <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+          </view>
+          <view class="item-qty">
+            <text class="qty-text">x{{item.quantity}}</text>
+            <text class="qty-price">¥{{item.purchase_price}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 审核结果（已审核时显示） -->
+  <view class="result-card result-{{order.status}}" wx:if="{{order.status === 'APPROVED' || order.status === 'REJECTED'}}">
+    <view class="result-header">
+      <text class="result-icon">{{order.status === 'APPROVED' ? '✅' : '❌'}}</text>
+      <text class="result-title">{{order.status === 'APPROVED' ? '已通过审核' : '已驳回'}}</text>
+    </view>
+    <text class="result-reason" wx:if="{{order.reject_reason}}">原因：{{order.reject_reason}}</text>
+  </view>
+
+  <!-- 底部操作栏（仅待审核时显示） -->
+  <view class="action-bar" wx:if="{{order.status === 'PENDING_AUDIT'}}">
+    <view class="action-btn reject" bindtap="onReject">驳回</view>
+    <view class="action-btn approve" bindtap="onApprove">通过</view>
+  </view>
+
+  <!-- 驳回弹窗 -->
+  <view class="modal-overlay {{showRejectModal ? 'show' : ''}}" bindtap="onCloseRejectModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">驳回原因</text>
+        <text class="modal-close" bindtap="onCloseRejectModal">×</text>
+      </view>
+      <view class="modal-body">
+        <textarea
+          class="reject-textarea"
+          placeholder="请输入驳回原因"
+          placeholder-class="placeholder"
+          value="{{rejectReason}}"
+          bindinput="onRejectReasonInput"
+          maxlength="200"
+        ></textarea>
+      </view>
+      <view class="modal-footer">
+        <view class="btn-modal-cancel" bindtap="onCloseRejectModal">取消</view>
+        <view class="btn-modal-confirm" bindtap="onConfirmReject">确认驳回</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-placeholder"></view>
+</view>

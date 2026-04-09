@@ -1,0 +1,202 @@
+/**
+ * @fileOverview 审核历史页面样式
+ * @description 筛选栏 + 今日统计 + 历史列表，amber主题
+ */
+
+.container {
+  min-height: 100vh;
+  background: #F5F5F5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 筛选栏 ==================== */
+.filter-bar {
+  display: flex;
+  background: #FFFFFF;
+  padding: 16rpx 24rpx;
+  gap: 12rpx;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.filter-item {
+  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+  background: #F3F4F6;
+  transition: all 0.25s ease;
+}
+
+.filter-item.active {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(217, 119, 6, 0.3);
+}
+
+/* ==================== 今日统计 ==================== */
+.stats-section {
+  padding: 20rpx 24rpx;
+}
+
+.stats-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 28rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.stat-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1F2937;
+  line-height: 1.2;
+  margin-bottom: 6rpx;
+}
+
+.stat-num.success {
+  color: #10B981;
+}
+
+.stat-num.danger {
+  color: #EF4444;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 56rpx;
+  background: #F3F4F6;
+}
+
+/* ==================== 历史列表 ==================== */
+.history-list {
+  padding: 0 24rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.history-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.history-card:active {
+  background: #FAFAFA;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.card-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.order-no {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.order-store {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.action-tag {
+  padding: 6rpx 16rpx;
+  border-radius: 16rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.action-tag.action-APPROVE {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+}
+
+.action-tag.action-REJECT {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row-label {
+  font-size: 24rpx;
+  color: #9CA3AF;
+}
+
+.row-value {
+  font-size: 24rpx;
+  color: #374151;
+  font-weight: 500;
+}
+
+.row-value.danger {
+  color: #EF4444;
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 0;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 16rpx;
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: 28rpx;
+  color: #9CA3AF;
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder {
+  height: 160rpx;
+}

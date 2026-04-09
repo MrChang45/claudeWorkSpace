@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "custom-tabbar": "/components/custom-tabbar/index"
+  },
+  "navigationBarTitleText": "门店数据",
+  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTextStyle": "white"
+}

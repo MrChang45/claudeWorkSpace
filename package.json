@@ -1,0 +1,10 @@
+{
+  "name": "store-procurement-miniprogram",
+  "version": "1.0.0",
+  "description": "门店采购管理小程序",
+  "main": "app.js",
+  "dependencies": {
+    "sharp": "^0.34.5",
+    "xlsx": "^0.18.5"
+  }
+}

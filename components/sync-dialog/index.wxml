@@ -1,0 +1,29 @@
+<view class="sync-dialog-mask" wx:if="{{visible}}">
+  <view class="sync-dialog">
+    <view class="dialog-icon">
+      <text wx:if="{{!error}}">📦</text>
+      <text wx:else>❌</text>
+    </view>
+
+    <text class="dialog-title">{{error ? '同步失败' : '正在同步商品'}}</text>
+
+    <!-- 进度条 -->
+    <view class="progress-section" wx:if="{{!error}}">
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{progress}}%"></view>
+      </view>
+      <text class="progress-text">{{progress}}%</text>
+    </view>
+
+    <!-- 状态文字 -->
+    <text class="status-text">{{statusText}}</text>
+
+    <!-- 错误信息 -->
+    <text class="error-text" wx:if="{{error}}">{{error}}</text>
+
+    <!-- 重试按钮 -->
+    <view class="retry-btn" wx:if="{{error && showRetry}}" bindtap="onRetry">
+      <text>重试</text>
+    </view>
+  </view>
+</view>

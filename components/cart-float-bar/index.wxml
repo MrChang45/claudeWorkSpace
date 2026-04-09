@@ -1,0 +1,68 @@
+<view class="cart-float-bar {{showPanel ? 'expanded' : ''}} {{hasTabBar ? '' : 'no-tabbar'}}" wx:if="{{totalQuantity > 0}}" bindtap="onBarTap">
+  <!-- 引入价格格式化工具 -->
+  <wxs src="../../utils/format.wxs" module="format" />
+  <!-- 主悬浮栏 -->
+  <view class="float-bar-main">
+    <view class="cart-icon-wrap">
+      <text class="cart-icon">🛒</text>
+      <view class="cart-badge" wx:if="{{totalQuantity > 0}}">{{totalQuantity > 99 ? '99+' : totalQuantity}}</view>
+    </view>
+    <view class="cart-info">
+      <text class="cart-label">采购清单</text>
+      <text class="cart-meta">{{totalQuantity}}件商品</text>
+    </view>
+    <view class="cart-amount">
+      <text class="amount-label">¥</text>
+      <text class="amount-value">{{totalAmount}}</text>
+    </view>
+    <view class="submit-btn active" catchtap="onSubmitTap">
+      <text>去结算</text>
+    </view>
+  </view>
+
+  <!-- 展开的购物车面板 -->
+  <view class="cart-panel" wx:if="{{showPanel}}" catchtap="onPanelTap">
+    <view class="panel-header">
+      <text class="panel-title">采购清单</text>
+      <view class="panel-actions">
+        <text class="action-clear" catchtap="onClearAll">清空</text>
+        <text class="action-close" catchtap="onClosePanel">收起</text>
+      </view>
+    </view>
+
+    <scroll-view class="panel-list" scroll-y>
+      <view class="cart-item" wx:for="{{cartItems}}" wx:key="_id">
+        <image class="item-image" src="{{item.imageUrl || '/images/default-product.png'}}" mode="aspectFill"/>
+        <view class="item-info">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-spec">{{item.brand}} | {{item.spec}}</text>
+        </view>
+        <view class="item-right">
+          <view class="item-controls">
+            <view class="qty-btn minus {{item.quantity <= 1 ? 'disabled' : ''}}" catchtap="onDecrease" data-id="{{item._id}}">-</view>
+            <text class="qty-value">{{item.quantity}}</text>
+            <view class="qty-btn plus" catchtap="onIncrease" data-id="{{item._id}}">+</view>
+          </view>
+          <view class="item-delete" catchtap="onDeleteItem" data-id="{{item._id}}">
+            <text class="delete-icon">×</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-cart" wx:if="{{cartItems.length === 0}}">
+        <text>购物车是空的</text>
+      </view>
+    </scroll-view>
+
+    <view class="panel-footer">
+      <view class="footer-total">
+        <text>合计:</text>
+        <text class="footer-amount">¥{{totalAmount}}</text>
+        <text class="footer-count">({{totalQuantity}}件)</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 遮罩层 -->
+  <view class="panel-mask" wx:if="{{showPanel}}" catchtap="onClosePanel"></view>
+</view>

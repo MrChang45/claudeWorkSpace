@@ -1,0 +1,82 @@
+/**
+ * @fileOverview 门店管理页面样式
+ */
+
+.action-bar {
+  padding: var(--space-lg) 0;
+}
+
+.store-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+
+.store-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow);
+  border: 1rpx solid var(--border-light);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1rpx solid var(--border-light);
+}
+
+.store-info {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.store-icon {
+  font-size: var(--font-size);
+}
+
+.store-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4rpx 0;
+}
+
+.info-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
+}
+
+.info-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.card-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  padding-top: var(--space-sm);
+  border-top: 1rpx solid var(--border-light);
+}
+
+.bottom-placeholder {
+  height: 140rpx;
+}

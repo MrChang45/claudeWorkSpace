@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="cart-list" wx:if="{{cartItems.length > 0}}">
+    <view class="cart-item" wx:for="{{cartItems}}" wx:key="_id">
+      <view class="item-info">
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-brand">{{item.brand}}</text>
+        <text class="item-price">¥{{item.purchase_price}}</text>
+      </view>
+      <view class="item-actions">
+        <view class="quantity-control">
+          <text class="qty-btn" bindtap="onDecrease" data-index="{{index}}">-</text>
+          <input class="qty-input" type="number" value="{{item.quantity}}" bindchange="onQuantityChange" data-index="{{index}}"/>
+          <text class="qty-btn" bindtap="onIncrease" data-index="{{index}}">+</text>
+        </view>
+        <text class="item-subtotal">小计: ¥{{item.subtotal}}</text>
+        <text class="delete-btn" bindtap="onDelete" data-index="{{index}}">删除</text>
+      </view>
+    </view>
+  </view>
+  <view class="empty-state" wx:else>
+    <text>采购清单是空的</text>
+    <button class="btn btn-primary" bindtap="onGoShopping">去选购</button>
+  </view>
+  <view class="bottom-bar" wx:if="{{cartItems.length > 0}}">
+    <view class="total-info">
+      <text class="total-label">合计:</text>
+      <text class="total-amount">¥{{totalAmount}}</text>
+    </view>
+    <button class="btn btn-primary" bindtap="onSubmit">提交提报</button>
+  </view>
+</view>

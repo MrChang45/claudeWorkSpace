@@ -1,0 +1,109 @@
+/**
+ * @fileOverview 同步进度对话框样式
+ * @description Refined Professional Design - 深海蓝绿主题
+ */
+
+.sync-dialog-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.sync-dialog {
+  width: 560rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialog-icon {
+  width: 120rpx;
+  height: 120rpx;
+  background: var(--gray-50, #F9FAFB);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.dialog-icon text {
+  font-size: 64rpx;
+}
+
+.dialog-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--text-primary, #1F2937);
+  margin-bottom: 32rpx;
+}
+
+.progress-section {
+  width: 100%;
+  margin-bottom: 20rpx;
+}
+
+.progress-track {
+  width: 100%;
+  height: 16rpx;
+  background: var(--gray-100, #F3F4F6);
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary, #0D9488) 0%, var(--primary-light, #14B8A6) 100%);
+  border-radius: 8rpx;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--primary, #0D9488);
+  margin-top: 12rpx;
+}
+
+.status-text {
+  font-size: 26rpx;
+  color: var(--text-tertiary, #9CA3AF);
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+
+.error-text {
+  font-size: 24rpx;
+  color: var(--error, #EF4444);
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.retry-btn {
+  width: 200rpx;
+  height: 72rpx;
+  background: linear-gradient(135deg, var(--primary, #0D9488) 0%, var(--primary-dark, #0F766E) 100%);
+  border-radius: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16rpx;
+}
+
+.retry-btn text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}

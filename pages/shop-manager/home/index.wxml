@@ -1,0 +1,143 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-info">
+      <view class="header-title">{{storeName}}</view>
+      <view class="header-subtitle">{{currentDate}}</view>
+    </view>
+  </view>
+
+  <!-- 今日概览 -->
+  <view class="stats-section">
+    <view class="stats-card">
+      <view class="stats-header">
+        <text class="stats-title">今日概览</text>
+      </view>
+      <view class="stats-grid">
+        <view class="stat-item">
+          <text class="stat-number">{{today.new_orders}}</text>
+          <text class="stat-label">今日提报</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number warning">{{today.pending_audit}}</text>
+          <text class="stat-label">待审核</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number success">{{today.approved}}</text>
+          <text class="stat-label">已通过</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number primary">¥{{today.amount}}</text>
+          <text class="stat-label">今日金额</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待处理事项 -->
+  <view class="pending-section" wx:if="{{pendingOrders.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">待处理</text>
+      <text class="section-badge">{{pendingOrders.length}}</text>
+    </view>
+    <view class="pending-list">
+      <view class="pending-card" wx:for="{{pendingOrders}}" wx:key="_id" bindtap="onOrderTap" data-id="{{item._id}}">
+        <view class="pending-info">
+          <text class="pending-no">{{item.order_no}}</text>
+          <text class="pending-time">{{item.created_at}}</text>
+        </view>
+        <view class="pending-amount">
+          <text class="amount">¥{{item.report_amount}}</text>
+          <text class="status pending">待审核</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 本月统计 -->
+  <view class="month-section">
+    <view class="month-card">
+      <view class="month-header">
+        <text class="month-title">本月统计</text>
+        <text class="month-label">{{currentMonth}}</text>
+      </view>
+      <view class="month-stats">
+        <view class="month-stat">
+          <text class="month-stat-label">提报金额</text>
+          <text class="month-stat-value primary">¥{{month.report_amount}}</text>
+        </view>
+        <view class="month-stat-divider"></view>
+        <view class="month-stat">
+          <text class="month-stat-label">实际金额</text>
+          <text class="month-stat-value">¥{{month.actual_amount}}</text>
+        </view>
+        <view class="month-stat-divider"></view>
+        <view class="month-stat">
+          <text class="month-stat-label">差异率</text>
+          <text class="month-stat-value {{month.diffClass}}">{{month.diff_rate}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单状态分布 -->
+  <view class="status-section">
+    <view class="section-header">
+      <text class="section-title">订单状态</text>
+    </view>
+    <view class="status-card">
+      <view class="status-row">
+        <view class="status-item">
+          <view class="status-dot pending"></view>
+          <text class="status-label">待审核</text>
+          <text class="status-count">{{status.pending_audit}}</text>
+        </view>
+        <view class="status-item">
+          <view class="status-dot approved"></view>
+          <text class="status-label">已通过</text>
+          <text class="status-count">{{status.approved}}</text>
+        </view>
+      </view>
+      <view class="status-row">
+        <view class="status-item">
+          <view class="status-dot rejected"></view>
+          <text class="status-label">已驳回</text>
+          <text class="status-count">{{status.rejected}}</text>
+        </view>
+        <view class="status-item">
+          <view class="status-dot purchased"></view>
+          <text class="status-label">已采购</text>
+          <text class="status-count">{{status.purchased}}</text>
+        </view>
+        <view class="status-item">
+          <view class="status-dot delivered"></view>
+          <text class="status-label">已到货</text>
+          <text class="status-count">{{status.delivered}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="quick-section">
+    <view class="section-header">
+      <text class="section-title">快捷操作</text>
+    </view>
+    <view class="quick-grid">
+      <view class="quick-card" bindtap="goToReport">
+        <view class="quick-icon bg-blue">📊</view>
+        <text class="quick-text">门店数据</text>
+      </view>
+      <view class="quick-card" bindtap="goToProduct">
+        <view class="quick-icon bg-green">📦</view>
+        <text class="quick-text">商品提报</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

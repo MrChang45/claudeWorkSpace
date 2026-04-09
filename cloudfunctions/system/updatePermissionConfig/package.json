@@ -1,0 +1,9 @@
+{
+  "name": "system-updatePermissionConfig",
+  "version": "1.0.0",
+  "description": "更新权限配置云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

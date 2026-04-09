@@ -1,0 +1,9 @@
+{
+  "name": "batchUpdateImageUrl",
+  "version": "1.0.0",
+  "description": "批量更新商品图片URL",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

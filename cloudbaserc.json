@@ -1,0 +1,253 @@
+{
+  "envId": "{{env.ENV_ID}}",
+  "region": "ap-shanghai",
+  "functionRoot": "./cloudfunctions",
+  "frameworkPlugins": {
+    "plugins": {}
+  },
+  "functions": [
+    {
+      "name": "auth-login",
+      "dir": "./cloudfunctions/auth/login",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "auth-register",
+      "dir": "./cloudfunctions/auth/register",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "auth-getUserInfo",
+      "dir": "./cloudfunctions/auth/getUserInfo",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "auth-logout",
+      "dir": "./cloudfunctions/auth/logout",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "user-createUser",
+      "dir": "./cloudfunctions/user/createUser",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "user-updateUser",
+      "dir": "./cloudfunctions/user/updateUser",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "user-updatePassword",
+      "dir": "./cloudfunctions/user/updatePassword",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "user-getUserList",
+      "dir": "./cloudfunctions/user/getUserList",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "user-auditRegisterUser",
+      "dir": "./cloudfunctions/user/auditRegisterUser",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "store-createStore",
+      "dir": "./cloudfunctions/store/createStore",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "store-updateStore",
+      "dir": "./cloudfunctions/store/updateStore",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "store-getStoreList",
+      "dir": "./cloudfunctions/store/getStoreList",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "category-createCategory",
+      "dir": "./cloudfunctions/category/createCategory",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "category-updateCategory",
+      "dir": "./cloudfunctions/category/updateCategory",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "category-getCategoryList",
+      "dir": "./cloudfunctions/category/getCategoryList",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "product-createProduct",
+      "dir": "./cloudfunctions/product/createProduct",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "product-updateProduct",
+      "dir": "./cloudfunctions/product/updateProduct",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "product-getProductList",
+      "dir": "./cloudfunctions/product/getProductList",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "product-importProducts",
+      "dir": "./cloudfunctions/product/importProducts",
+      "timeout": 60,
+      "memorySize": 512
+    },
+    {
+      "name": "purchase-createPurchaseOrder",
+      "dir": "./cloudfunctions/purchase/createPurchaseOrder",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchase-getMyPurchaseOrders",
+      "dir": "./cloudfunctions/purchase/getMyPurchaseOrders",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchase-getPurchaseOrderDetail",
+      "dir": "./cloudfunctions/purchase/getPurchaseOrderDetail",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchase-resubmitPurchaseOrder",
+      "dir": "./cloudfunctions/purchase/resubmitPurchaseOrder",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "audit-getPendingAuditOrders",
+      "dir": "./cloudfunctions/audit/getPendingAuditOrders",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "audit-getAuditHistory",
+      "dir": "./cloudfunctions/audit/getAuditHistory",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "audit-auditOrder",
+      "dir": "./cloudfunctions/audit/auditOrder",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchasing-getAllPurchaseOrders",
+      "dir": "./cloudfunctions/purchasing/getAllPurchaseOrders",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchasing-executePurchase",
+      "dir": "./cloudfunctions/purchasing/executePurchase",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "purchasing-markDelivered",
+      "dir": "./cloudfunctions/purchasing/markDelivered",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "report-getBossDashboard",
+      "dir": "./cloudfunctions/report/getBossDashboard",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "report-getMonthlyReport",
+      "dir": "./cloudfunctions/report/getMonthlyReport",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "report-getMultiDimensionReport",
+      "dir": "./cloudfunctions/report/getMultiDimensionReport",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "report-getStorePurchaseStats",
+      "dir": "./cloudfunctions/report/getStorePurchaseStats",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "system-getSystemConfig",
+      "dir": "./cloudfunctions/system/getSystemConfig",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "system-updateSystemConfig",
+      "dir": "./cloudfunctions/system/updateSystemConfig",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "system-getPermissionConfig",
+      "dir": "./cloudfunctions/system/getPermissionConfig",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "system-updatePermissionConfig",
+      "dir": "./cloudfunctions/system/updatePermissionConfig",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "sync-checkDataVersion",
+      "dir": "./cloudfunctions/sync/checkDataVersion",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "sync-syncBaseData",
+      "dir": "./cloudfunctions/sync/syncBaseData",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "database-init",
+      "dir": "./cloudfunctions/database_init",
+      "timeout": 60,
+      "memorySize": 512
+    }
+  ],
+  "ai": {
+    "defaultAgent": "{{env.AI_DEFAULT_AGENT}}"
+  }
+}

@@ -1,0 +1,140 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">门店数据</view>
+    <view class="header-subtitle">{{storeName}}</view>
+  </view>
+
+  <!-- 时间筛选 -->
+  <view class="filter-bar">
+    <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+      <view class="filter-picker">
+        <text>{{startDate}}</text>
+      </view>
+    </picker>
+    <text class="filter-separator">至</text>
+    <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+      <view class="filter-picker">
+        <text>{{endDate}}</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 汇总统计 -->
+  <view class="summary-section">
+    <view class="summary-card">
+      <view class="summary-row">
+        <view class="summary-item">
+          <text class="summary-label">订单总数</text>
+          <text class="summary-value">{{summary.total_orders}}</text>
+        </view>
+        <view class="summary-divider"></view>
+        <view class="summary-item">
+          <text class="summary-label">提报金额</text>
+          <text class="summary-value primary">¥{{summary.report_amount}}</text>
+        </view>
+        <view class="summary-divider"></view>
+        <view class="summary-item">
+          <text class="summary-label">实际金额</text>
+          <text class="summary-value">¥{{summary.actual_amount}}</text>
+        </view>
+      </view>
+      <view class="summary-row">
+        <view class="summary-item">
+          <text class="summary-label">差异</text>
+          <text class="summary-value {{summary.diffClass}}">{{summary.difference}}</text>
+        </view>
+        <view class="summary-divider"></view>
+        <view class="summary-item">
+          <text class="summary-label">差异率</text>
+          <text class="summary-value {{summary.diffClass}}">{{summary.difference_rate}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月度趋势 -->
+  <view class="trend-section">
+    <view class="section-header">
+      <text class="section-title">月度趋势</text>
+    </view>
+    <view class="trend-card">
+      <view class="bar-chart">
+        <view class="bar-item" wx:for="{{monthlyTrend}}" wx:key="month">
+          <view class="bar-wrapper">
+            <view class="bar bar-report" style="height: {{item.reportHeight}}%"></view>
+            <view class="bar bar-actual" style="height: {{item.actualHeight}}%"></view>
+          </view>
+          <text class="bar-label">{{item.monthShort}}</text>
+        </view>
+      </view>
+      <view class="trend-legend">
+        <view class="legend-item">
+          <view class="legend-dot report"></view>
+          <text>提报</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot actual"></view>
+          <text>实际</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 类别统计 -->
+  <view class="category-section">
+    <view class="section-header">
+      <text class="section-title">按类别统计</text>
+    </view>
+    <view class="category-list">
+      <view class="category-item" wx:for="{{categoryStats}}" wx:key="category_name">
+        <view class="category-info">
+          <text class="category-name">{{item.category_name}}</text>
+          <text class="category-count">{{item.order_count}}笔</text>
+        </view>
+        <view class="category-amount">
+          <text class="amount">¥{{item.actual_amount}}</text>
+        </view>
+        <view class="category-bar">
+          <view class="category-bar-fill" style="width: {{item.percent}}%"></view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{categoryStats.length === 0}}">
+        <text>暂无数据</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单明细 -->
+  <view class="order-section">
+    <view class="section-header">
+      <text class="section-title">订单明细</text>
+    </view>
+    <view class="order-list">
+      <view class="order-item" wx:for="{{recentOrders}}" wx:key="_id" bindtap="onOrderTap" data-id="{{item._id}}">
+        <view class="order-info">
+          <text class="order-no">{{item.order_no}}</text>
+          <text class="order-date">{{item.created_at}}</text>
+        </view>
+        <view class="order-right">
+          <text class="order-amount">¥{{item.report_amount}}</text>
+          <view class="status-badge status-{{item.status}}">
+            <text>{{item.statusText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{recentOrders.length === 0}}">
+        <text>暂无订单</text>
+      </view>
+    </view>
+
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+</view>

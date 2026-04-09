@@ -1,0 +1,74 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">审核历史</view>
+  </view>
+
+  <!-- 筛选 -->
+  <view class="filter-bar">
+    <picker mode="selector" range="{{filterOptions}}" range-key="label" bindchange="onFilterChange">
+      <view class="filter-picker">
+        <text class="filter-value">{{selectedFilterLabel}}</text>
+        <text class="filter-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 统计 -->
+  <view class="stats-bar" wx:if="{{summary}}">
+    <view class="stat-item">
+      <text class="stat-label">今日审核</text>
+      <text class="stat-value">{{summary.todayTotal}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">已通过</text>
+      <text class="stat-value success">{{summary.todayApproved}}</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">已驳回</text>
+      <text class="stat-value danger">{{summary.todayRejected}}</text>
+    </view>
+  </view>
+
+  <!-- 历史列表 -->
+  <view class="history-list">
+    <view class="history-item" wx:for="{{historyList}}" wx:key="_id">
+      <view class="history-header">
+        <view class="order-info">
+          <text class="order-no">{{item.order_no}}</text>
+          <text class="order-store">🏪 {{item.store_name}}</text>
+        </view>
+        <view class="action-badge action-{{item.action}}">
+          <text>{{item.actionText}}</text>
+        </view>
+      </view>
+
+      <view class="history-body">
+        <view class="info-row">
+          <text class="info-label">申请人</text>
+          <text class="info-value">{{item.applicant_name}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">审核时间</text>
+          <text class="info-value">{{item.audit_time}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.reject_reason}}">
+          <text class="info-label">驳回原因</text>
+          <text class="info-value danger">{{item.reject_reason}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{!loading && historyList.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无审核记录</text>
+    </view>
+
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+</view>
