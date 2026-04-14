@@ -1,0 +1,59 @@
+<view class="container">
+  <!-- 新增按钮 -->
+  <view class="header-bar">
+    <text class="header-title">我提交的商品</text>
+    <view class="add-btn" bindtap="onAddProduct">
+      <text class="add-btn-text">+ 新增</text>
+    </view>
+  </view>
+
+  <!-- 状态筛选 -->
+  <view class="filter-bar">
+    <view class="filter-item {{filterStatus === '' ? 'active' : ''}}" bindtap="onFilterTap" data-status="">全部</view>
+    <view class="filter-item {{filterStatus === 'PENDING_REVIEW' ? 'active' : ''}}" bindtap="onFilterTap" data-status="PENDING_REVIEW">待审核</view>
+    <view class="filter-item {{filterStatus === 'ENABLED' ? 'active' : ''}}" bindtap="onFilterTap" data-status="ENABLED">已通过</view>
+    <view class="filter-item {{filterStatus === 'DISABLED' ? 'active' : ''}}" bindtap="onFilterTap" data-status="DISABLED">已拒绝</view>
+  </view>
+
+  <!-- 商品列表 -->
+  <scroll-view class="product-scroll" scroll-y enhanced show-scrollbar="{{false}}" refresher-enabled refresher-triggered="{{isRefreshing}}" bindrefresherrefresh="onRefresh">
+    <view class="product-list" wx:if="{{products.length > 0}}">
+      <view class="product-card" wx:for="{{products}}" wx:key="_id">
+        <view class="card-left" >
+          <image class="card-image" src="{{item.imageUrl || item.image_url || '/images/default-product.png'}}" mode="aspectFill" />
+        </view>
+        <view class="card-info" >
+          <text class="card-name">{{item.name}}</text>
+          <view class="card-meta">
+            <text class="meta-category" wx:if="{{item.category_name}}">{{item.category_name}}</text>
+            <text class="meta-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          </view>
+          <text class="card-time" wx:if="{{item.submitted_at}}">提交于 {{item.submitted_at_str}}</text>
+        </view>
+        <view class="card-right">
+          <view class="status-tag {{item.status === 'PENDING_REVIEW' ? 'pending' : (item.status === 'ENABLED' ? 'approved' : 'rejected')}}">
+            {{item.status === 'PENDING_REVIEW' ? '待审核' : (item.status === 'ENABLED' ? '已通过' : '已拒绝')}}
+          </view>
+          <!-- 待审核可撤回 -->
+          <view class="withdraw-btn" wx:if="{{item.status === 'PENDING_REVIEW'}}" catchtap="onWithdraw" data-id="{{item._id}}">
+            <text>撤回</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && products.length === 0}}">
+      <text class="empty-icon">📦</text>
+      <text class="empty-title">{{filterStatus ? '暂无相关商品' : '您还未提交过商品'}}</text>
+      <text class="empty-desc" wx:if="{{!filterStatus}}">点击右上角新增提交商品审核</text>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </scroll-view>
+
+  <!-- 加载状态 -->
+  <view class="loading-mask" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+  </view>
+</view>

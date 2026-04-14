@@ -259,7 +259,7 @@ Page({
    * 跳转商品列表页面
    */
   goToProductManagement() {
-    wx.switchTab({
+    wx.navigateTo({
       url: '/pages/purchaser/product-list/index'
     });
   },

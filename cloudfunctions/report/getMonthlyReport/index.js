@@ -96,10 +96,11 @@ exports.main = async (event, context) => {
     for (let m = startMonth; m <= endMonth; m++) {
       const range = getMonthRange(currentYear, m);
 
-      // 提报金额
+      // 提报金额 - 剔除驳回订单
       const reportRes = await db.collection('purchase_order')
         .where({
-          created_at: db.command.gte(range.start).and(db.command.lte(range.end))
+          created_at: db.command.gte(range.start).and(db.command.lte(range.end)),
+          status: db.command.neq('REJECTED')
         })
         .field({ report_amount: true })
         .get();
@@ -164,7 +165,7 @@ exports.main = async (event, context) => {
     overview.pending_amount /= 100;
     overview.difference /= 100;
 
-    // 按门店统计明细
+    // 按门店统计明细 - 剔除驳回订单
     const storesRes = await db.collection('store')
       .where({ status: 'ENABLED' })
       .get();
@@ -174,7 +175,8 @@ exports.main = async (event, context) => {
         .where({
           store_id: store._id,
           created_at: db.command.gte(new Date(currentYear, startMonth - 1, 1))
-            .and(db.command.lte(new Date(currentYear, endMonth, 0, 23, 59, 59)))
+            .and(db.command.lte(new Date(currentYear, endMonth, 0, 23, 59, 59))),
+          status: db.command.neq('REJECTED')
         })
         .field({ report_amount: true, actual_amount: true })
         .get();

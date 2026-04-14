@@ -76,15 +76,29 @@ exports.main = async (event, context) => {
       query.created_at = db.command.gte(startDate).and(db.command.lte(endDate));
     }
 
-    // 查询所有符合条件的订单
-    const ordersRes = await db.collection('purchase_order')
-      .where(query)
-      .field({
-        status: true,
-        report_amount: true,
-        actual_amount: true
-      })
-      .get();
+    // 查询所有符合条件的订单（分页）
+    const allOrders = [];
+    let skip = 0;
+    const limit = 100;
+    let hasMore = true;
+    while (hasMore) {
+      const res = await db.collection('purchase_order')
+        .where(query)
+        .field({
+          status: true,
+          report_amount: true,
+          actual_amount: true
+        })
+        .skip(skip)
+        .limit(limit)
+        .get();
+      allOrders.push(...(res.data || []));
+      if ((res.data || []).length < limit) {
+        hasMore = false;
+      } else {
+        skip += limit;
+      }
+    }
 
     // 统计计算
     let reportAmount = 0; // 提报金额
@@ -104,7 +118,7 @@ exports.main = async (event, context) => {
       delivered: 0
     };
 
-    (ordersRes.data || []).forEach(order => {
+    allOrders.forEach(order => {
       statusCounts.total++;
       const reportAmt = order.report_amount || 0;
       const actualAmt = order.actual_amount || 0;

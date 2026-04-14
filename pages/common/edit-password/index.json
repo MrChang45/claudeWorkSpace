@@ -1,4 +1,6 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "修改密码"
+  "navigationBarTitleText": "修改密码",
+  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTextStyle": "white"
 }

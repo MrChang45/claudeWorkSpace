@@ -93,6 +93,87 @@
   color: var(--text-tertiary);
 }
 
+/* ==================== 顶部金额统计 ==================== */
+.top-amount-section {
+  margin: 24rpx;
+  position: relative;
+  z-index: 10;
+}
+
+/* 金额统计网格 */
+.amount-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.amount-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 8rpx;
+}
+
+/* 金额突出显示样式 */
+.amount-highlight {
+  background: linear-gradient(145deg, #F8FAFC 0%, #F1F5F9 100%);
+  border-radius: 16rpx;
+  padding: 24rpx 16rpx !important;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.amount-highlight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+.amount-highlight:last-child::before {
+  background: linear-gradient(90deg, var(--success) 0%, #34D399 100%);
+}
+
+.amount-label {
+  font-size: 24rpx;
+  color: #64748B;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.amount-value {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5rpx;
+}
+
+.highlight-value {
+  font-size: 36rpx !important;
+  font-weight: 800 !important;
+  letter-spacing: -1rpx;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.highlight-value.primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.highlight-value.success {
+  background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
 /* ==================== 汇总统计 ==================== */
 .summary-section {
   padding: 24rpx;

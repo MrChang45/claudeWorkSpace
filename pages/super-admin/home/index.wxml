@@ -1,112 +1,138 @@
 <view class="container">
-  <!-- 页面标题 -->
-  <view class="page-header">
-    <view class="header-title">审核工作台</view>
-    <view class="header-date">{{currentDate}}</view>
+  <!-- 顶部用户区 -->
+  <view class="header-section">
+    <view class="header-content">
+      <view class="user-info">
+        <text class="greeting">{{greeting}}，{{userInfo.name}}</text>
+        <text class="current-date">{{currentDate}}</text>
+      </view>
+      <view class="role-badge" wx:if="{{stats.pendingAuditCount > 0 || stats.pendingUserCount > 0}}">
+        <text class="badge-num">{{stats.pendingAuditCount + stats.pendingUserCount}}</text>
+        <text class="badge-label">待处理</text>
+      </view>
+    </view>
   </view>
 
-  <!-- 今日概览 -->
-  <view class="stats-section">
-    <view class="stats-card">
-      <view class="stats-header">
-        <text class="stats-title">今日概览</text>
+  <!-- 系统概览 -->
+  <view class="overview-section">
+    <view class="overview-card">
+      <view class="overview-header">
+        <text class="overview-title">系统概览</text>
+        <text class="overview-label">管理后台</text>
       </view>
-      <view class="stats-grid">
-        <view class="stat-item">
-          <text class="stat-number warning">{{today.pending}}</text>
-          <text class="stat-label">待审核</text>
+
+      <view class="overview-grid">
+        <view class="overview-item">
+          <text class="overview-num primary">{{stats.userCount}}</text>
+          <text class="overview-text">账户总数</text>
         </view>
-        <view class="stat-item">
-          <text class="stat-number success">{{today.approved}}</text>
-          <text class="stat-label">已通过</text>
+        <view class="overview-item">
+          <text class="overview-num accent">{{stats.storeCount}}</text>
+          <text class="overview-text">门店数</text>
         </view>
-        <view class="stat-item">
-          <text class="stat-number danger">{{today.rejected}}</text>
-          <text class="stat-label">已驳回</text>
+        <view class="overview-item">
+          <text class="overview-num warning">{{stats.todayOrderCount}}</text>
+          <text class="overview-text">今日订单</text>
         </view>
-        <view class="stat-item">
-          <text class="stat-number primary">¥{{today.amount}}</text>
-          <text class="stat-label">审核金额</text>
+        <view class="overview-item">
+          <text class="overview-num indigo">¥{{stats.todayAmount}}</text>
+          <text class="overview-text">今日金额</text>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- 同比环比 -->
-  <view class="compare-section">
-    <view class="compare-card">
-      <view class="compare-header">
-        <text class="compare-title">同比昨日</text>
+  <!-- 待处理提醒 -->
+  <view class="alert-section" wx:if="{{stats.pendingAuditCount > 0 || stats.pendingUserCount > 0}}">
+    <view class="alert-card" bindtap="goToAllOrders" wx:if="{{stats.pendingAuditCount > 0}}">
+      <view class="alert-icon warning">📋</view>
+      <view class="alert-info">
+        <text class="alert-title">{{stats.pendingAuditCount}} 个采购单待审核</text>
+        <text class="alert-desc">点击查看详情</text>
       </view>
-      <view class="compare-content">
-        <text class="compare-number {{compare.yoyClass}}">{{compare.yoy}}</text>
-        <text class="compare-label">{{compare.yoyLabel}}</text>
-      </view>
+      <text class="alert-arrow">›</text>
     </view>
-    <view class="compare-card">
-      <view class="compare-header">
-        <text class="compare-title">环比昨日</text>
+    <view class="alert-card" bindtap="goToUserAudit" wx:if="{{stats.pendingUserCount > 0}}">
+      <view class="alert-icon info">👤</view>
+      <view class="alert-info">
+        <text class="alert-title">{{stats.pendingUserCount}} 个账户待审核</text>
+        <text class="alert-desc">点击查看详情</text>
       </view>
-      <view class="compare-content">
-        <text class="compare-number {{compare.qoqClass}}">{{compare.qoq}}</text>
-        <text class="compare-label">{{compare.qoqLabel}}</text>
-      </view>
+      <text class="alert-arrow">›</text>
     </view>
   </view>
 
-  <!-- 待审核列表 -->
-  <view class="pending-section">
+  <!-- 快捷入口 -->
+  <view class="shortcut-section">
     <view class="section-header">
-      <text class="section-title">待审核订单</text>
-      <text class="section-badge" wx:if="{{pendingList.length > 0}}">{{pendingList.length}}</text>
+      <text class="section-title">快捷入口</text>
+    </view>
+    <view class="shortcut-grid">
+      <view class="shortcut-item" bindtap="goToUserManagement">
+        <view class="shortcut-icon bg-indigo">👤</view>
+        <text class="shortcut-text">账户管理</text>
+      </view>
+      <view class="shortcut-item" bindtap="goToStoreManagement">
+        <view class="shortcut-icon bg-accent">🏪</view>
+        <text class="shortcut-text">门店管理</text>
+      </view>
+      <view class="shortcut-item" bindtap="goToCategoryManagement">
+        <view class="shortcut-icon bg-success">📂</view>
+        <text class="shortcut-text">类别管理</text>
+      </view>
+      <view class="shortcut-item" bindtap="goToPermissionConfig">
+        <view class="shortcut-icon bg-warning">🔐</view>
+        <text class="shortcut-text">权限配置</text>
+      </view>
+      <view class="shortcut-item" bindtap="goToSystemConfig">
+        <view class="shortcut-icon bg-danger">⚙️</view>
+        <text class="shortcut-text">系统配置</text>
+      </view>
+      <view class="shortcut-item" bindtap="goToAllOrders">
+        <view class="shortcut-icon bg-primary">📋</view>
+        <text class="shortcut-text">订单审核</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近订单 -->
+  <view class="recent-section">
+    <view class="section-header">
+      <text class="section-title">最近订单</text>
+      <text class="section-more" bindtap="goToAllOrders">查看全部 ›</text>
     </view>
 
-    <view class="pending-list">
-      <view class="pending-card" wx:for="{{pendingList}}" wx:key="_id">
-        <view class="card-header">
-          <view class="store-info">
+    <view class="order-list" wx:if="{{recentOrders.length > 0}}">
+      <view class="order-card" wx:for="{{recentOrders}}" wx:key="_id" bindtap="onOrderTap" data-id="{{item._id}}">
+        <view class="order-top">
+          <view class="order-store">
             <text class="store-icon">🏪</text>
             <text class="store-name">{{item.store_name}}</text>
           </view>
-          <text class="card-time">{{item.created_at}}</text>
+          <view class="order-status {{item.statusClass}}">
+            <text>{{item.statusText}}</text>
+          </view>
         </view>
-
-        <view class="card-body">
-          <view class="info-row">
+        <view class="order-mid">
+          <view class="order-info">
             <text class="info-label">申请人</text>
             <text class="info-value">{{item.applicant_name}}</text>
           </view>
-          <view class="info-row">
-            <text class="info-label">联系电话</text>
-            <text class="info-value">{{item.applicant_phone}}</text>
-          </view>
-          <view class="info-row">
+          <view class="order-info">
             <text class="info-label">提报金额</text>
             <text class="info-value amount">¥{{item.report_amount}}</text>
           </view>
-        </view>
-
-        <!-- 商品明细预览 -->
-        <view class="items-preview" wx:if="{{item.items && item.items.length > 0}}">
-          <text class="items-label">商品明细 ({{item.items.length}}种)</text>
-          <view class="items-list">
-            <text wx:for="{{item.items}}" wx:for-item="pitem" wx:key="*this" class="item-tag">{{pitem}}</text>
+          <view class="order-info">
+            <text class="info-label">时间</text>
+            <text class="info-value time">{{item.created_at}}</text>
           </view>
         </view>
-
-        <!-- 操作按钮 -->
-        <view class="card-actions">
-          <button class="btn-reject" bindtap="onReject" data-id="{{item._id}}">驳回</button>
-          <button class="btn-approve" bindtap="onApprove" data-id="{{item._id}}">通过</button>
-        </view>
       </view>
+    </view>
 
-      <!-- 空状态 -->
-      <view class="empty-state" wx:if="{{!loading && pendingList.length === 0}}">
-        <text class="empty-icon">🎉</text>
-        <text class="empty-title">暂无待审核</text>
-        <text class="empty-subtitle">所有订单已处理完毕</text>
-      </view>
+    <view class="empty-state" wx:elif="{{!loading}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-title">暂无订单</text>
     </view>
 
     <view class="loading-state" wx:if="{{loading}}">
@@ -116,30 +142,6 @@
 
   <!-- 底部占位 -->
   <view class="bottom-placeholder"></view>
-
-  <!-- 驳回弹窗 -->
-  <view class="modal-overlay {{showRejectModal ? 'show' : ''}}" bindtap="onCloseRejectModal">
-    <view class="modal-content" catchtap="stopPropagation">
-      <view class="modal-header">
-        <text class="modal-title">驳回原因</text>
-        <text class="modal-close" bindtap="onCloseRejectModal">×</text>
-      </view>
-      <view class="modal-body">
-        <textarea
-          class="reject-textarea"
-          placeholder="请输入驳回原因"
-          placeholder-class="placeholder"
-          value="{{rejectReason}}"
-          bindinput="onRejectReasonInput"
-          maxlength="200"
-        ></textarea>
-      </view>
-      <view class="modal-footer">
-        <button class="btn-cancel" bindtap="onCloseRejectModal">取消</button>
-        <button class="btn-confirm" bindtap="onConfirmReject" disabled="{{!rejectReason}}">确认驳回</button>
-      </view>
-    </view>
-  </view>
 
   <!-- 自定义TabBar -->
   <custom-tabbar />

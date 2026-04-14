@@ -1,0 +1,115 @@
+<view class="container">
+  <!-- 驳回固定顶栏 -->
+  <view class="reject-bar" wx:if="{{order.status === 'REJECTED'}}">
+    <text class="reject-icon">⚠️</text>
+    <text class="reject-text" wx:if="{{order.reject_reason}}">驳回原因：{{order.reject_reason}}</text>
+    <text class="reject-text" wx:else>该订单已被驳回</text>
+  </view>
+
+  <!-- 状态头部 -->
+  <view class="status-header status-{{order.status}}">
+    <text class="status-icon">{{statusIcon[order.status]}}</text>
+    <text class="status-label">{{statusText[order.status]}}</text>
+    <text class="status-desc" wx:if="{{order.status === 'APPROVED'}}">请尽快执行采购</text>
+    <text class="status-desc" wx:elif="{{order.status === 'PURCHASING'}}">采购进行中</text>
+    <text class="status-desc" wx:elif="{{order.status === 'PENDING_DELIVERY'}}">等待到货确认</text>
+    <text class="status-desc" wx:elif="{{order.status === 'DELIVERED'}}">已送达门店</text>
+    <text class="status-desc" wx:elif="{{order.status === 'PENDING_AUDIT'}}">等待审核通过</text>
+  </view>
+
+  <!-- 订单信息卡 -->
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">订单编号</text>
+      <text class="info-value">{{order.order_no}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">门店</text>
+      <text class="info-value">{{order.store_name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报人</text>
+      <text class="info-value">{{order.applicant_name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报时间</text>
+      <text class="info-value">{{order.created_at}}</text>
+    </view>
+    <view class="info-row" wx:if="{{order.remark}}">
+      <text class="info-label">备注</text>
+      <text class="info-value">{{order.remark}}</text>
+    </view>
+  </view>
+
+  <!-- 金额卡 -->
+  <view class="amount-card">
+    <view class="amount-row">
+      <text class="amount-label">提报金额</text>
+      <text class="amount-value primary">¥{{reportAmount}}</text>
+    </view>
+    <view class="amount-row" wx:if="{{order.actual_amount > 0}}">
+      <text class="amount-label">实际金额</text>
+      <text class="amount-value">¥{{actualAmount}}</text>
+    </view>
+  </view>
+
+  <!-- 采购明细 -->
+  <view class="items-card">
+    <view class="items-header">
+      <text class="items-title">采购明细</text>
+      <text class="items-count">{{items.length}} 种商品</text>
+    </view>
+    <!-- 待审核/已驳回/待采购状态：基础显示 -->
+    <block wx:if="{{order.status === 'PENDING_AUDIT' || order.status === 'REJECTED' || order.status === 'APPROVED'}}">
+      <view class="item-row" wx:for="{{items}}" wx:key="_id">
+        <image class="item-image" src="{{item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
+        <view class="item-info">
+          <text class="item-name">{{item.product_name}}</text>
+          <text class="item-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="item-price-row">
+            <text class="item-price">¥{{item.retail_price_display}}</text>
+            <text class="item-qty">x{{item.quantity}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+    <!-- 采购中/待到货/已到货状态：显示采购状态 -->
+    <block wx:else>
+      <view class="item-row {{item.qtyStatus}}" wx:for="{{items}}" wx:key="_id">
+        <view class="item-image-wrap">
+          <image class="item-image" src="{{item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
+          <view class="not-purchased-tag" wx:if="{{item.qtyStatus === 'not-purchased'}}">未采购</view>
+        </view>
+        <view class="item-info">
+          <text class="item-name">{{item.product_name}}</text>
+          <text class="item-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="item-price-row">
+            <text class="item-price">¥{{item.retail_price_display}}</text>
+            <text class="item-qty">x{{item.quantity}}</text>
+          </view>
+          <view class="item-actual" wx:if="{{item.actual_quantity > 0}}">
+            <text class="actual-label {{item.qtyStatus === 'not-purchased' ? 'gray' : ''}}">实采 {{item.actual_quantity}} 件</text>
+            <text class="actual-price" wx:if="{{item.actual_price_display}}">¥{{item.actual_price_display}}/件</text>
+          </view>
+          <view class="qty-mismatch-tag" wx:if="{{item.qtyStatus === 'qty-mismatch'}}">数量不符</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 底部操作区 -->
+  <view class="action-bar" wx:if="{{order.status === 'APPROVED' || order.status === 'PURCHASING' || order.status === 'PENDING_DELIVERY'}}">
+    <view class="btn-execute" wx:if="{{order.status === 'APPROVED'}}" bindtap="onGoExecute">
+      <text>去采购</text>
+    </view>
+    <view class="btn-execute" wx:if="{{order.status === 'PURCHASING'}}" bindtap="onGoExecute">
+      <text>继续采购</text>
+    </view>
+    <view class="btn-received" wx:if="{{order.status === 'PENDING_DELIVERY'}}" bindtap="onMarkReceived">
+      <text>确认到货</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder {{order.status === 'APPROVED' || order.status === 'PURCHASING' || order.status === 'PENDING_DELIVERY' ? 'with-action' : ''}}"></view>
+</view>

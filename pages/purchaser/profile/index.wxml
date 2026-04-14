@@ -4,11 +4,9 @@
     <view class="user-bg-pattern"></view>
     <view class="user-card">
       <view class="avatar-section">
-        <view class="avatar-wrapper">
-          <text class="avatar-emoji">{{userInfo.name ? userInfo.name.substring(0, 1) : '👤'}}</text>
-          <view class="role-badge role-{{userInfo.role}}">
-            <text>{{userInfo.roleName}}</text>
-          </view>
+        <image class="avatar-img" src="/images/default-avatar.png" mode="aspectFill"></image>
+        <view class="role-badge">
+          <text>采购岗</text>
         </view>
       </view>
       <view class="user-details">
@@ -18,7 +16,7 @@
         </view>
         <view class="user-store-row" wx:if="{{userInfo.storeName}}">
           <view class="store-tag">
-            <text class="store-icon">🏪</text>
+            <text class="store-icon">🏢</text>
             <text class="store-name">{{userInfo.storeName}}</text>
           </view>
         </view>
@@ -26,170 +24,107 @@
     </view>
   </view>
 
-  <!-- 今日统计 -->
+  <!-- 采购统计 -->
   <view class="stats-section" wx:if="{{stats}}">
-    <view class="stats-card">
-      <view class="stats-header">
-        <text class="stats-title">今日概览</text>
-        <text class="stats-date">{{stats.date}}</text>
+    <!-- 月份切换 -->
+    <view class="month-switcher">
+      <view class="switch-btn {{selectedMonth === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-month="0">
+        <text>本月</text>
       </view>
-      <view class="stats-grid">
-        <view class="stat-box">
-          <text class="stat-number">{{stats.todayCount}}</text>
-          <text class="stat-desc">今日提报</text>
+      <view class="switch-btn {{selectedMonth === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-month="1">
+        <text>上月</text>
+      </view>
+    </view>
+
+    <!-- 金额卡片 -->
+    <view class="amount-card">
+      <view class="amount-row">
+        <view class="amount-item">
+          <text class="amount-label">待采购</text>
+          <text class="amount-value primary">¥{{stats.pendingAmount}}</text>
         </view>
-        <view class="stat-box">
-          <text class="stat-number warning">{{stats.todayPending}}</text>
-          <text class="stat-desc">待审核</text>
-        </view>
-        <view class="stat-box">
-          <text class="stat-number success">{{stats.todayApproved}}</text>
-          <text class="stat-desc">已通过</text>
-        </view>
-        <view class="stat-box">
-          <text class="stat-number primary">¥{{stats.todayAmount}}</text>
-          <text class="stat-desc">提报金额</text>
+        <view class="amount-divider"></view>
+        <view class="amount-item">
+          <text class="amount-label">已到货</text>
+          <text class="amount-value success">¥{{stats.deliveredAmount}}</text>
         </view>
       </view>
+    </view>
+
+    <!-- 订单数 -->
+    <view class="order-count-card">
+      <text class="order-count-label">本月采购单数</text>
+      <text class="order-count-value">{{stats.totalOrders}}</text>
     </view>
   </view>
 
-  <!-- 功能菜单 -->
+  <!-- 快捷入口 -->
   <view class="menu-section">
-    <!-- 超级管理员专属菜单 -->
-    <view class="menu-group" wx:if="{{userInfo.role === 'SUPER_ADMIN'}}">
-      <view class="menu-group-title">账户管理</view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="createAccount">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-add">➕</text>
-        </view>
-        <view class="menu-content">
-          <text class="menu-text">新增账户</text>
-          <text class="menu-desc">创建新账户并分配角色</text>
-        </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="editAccount">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-edit">✏️</text>
-        </view>
-        <view class="menu-content">
-          <text class="menu-text">编辑账户</text>
-          <text class="menu-desc">管理账户信息和权限</text>
-        </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="auditAccount">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-audit">🔍</text>
-        </view>
-        <view class="menu-content">
-          <text class="menu-text">审核账户</text>
-          <text class="menu-desc">审批新注册用户申请</text>
-        </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
-      </view>
-    </view>
-
-    <view class="menu-group" wx:if="{{userInfo.role === 'SUPER_ADMIN'}}">
-      <view class="menu-group-title">商品管理</view>
+    <view class="menu-group">
+      <view class="menu-group-title">快捷入口</view>
       <view class="menu-item" bindtap="onMenuTap" data-type="importProducts">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-import">📥</text>
+        <view class="menu-icon-wrap import-icon">
+          <text class="menu-icon">📥</text>
         </view>
         <view class="menu-content">
           <text class="menu-text">录入商品</text>
-          <text class="menu-desc">从Excel批量导入商品数据</text>
+          <text class="menu-desc">单个录入商品信息</text>
         </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
+        <view class="menu-arrow"><text>></text></view>
       </view>
       <view class="menu-item" bindtap="onMenuTap" data-type="productManagement">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-product">📦</text>
+        <view class="menu-icon-wrap product-icon">
+          <text class="menu-icon">📦</text>
         </view>
         <view class="menu-content">
-          <text class="menu-text">商品列表</text>
+          <text class="menu-text">商品管理</text>
           <text class="menu-desc">查看和管理所有商品</text>
         </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
+        <view class="menu-arrow"><text>></text></view>
       </view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="categoryManagement">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-category">📂</text>
+      <view class="menu-item" bindtap="onMenuTap" data-type="productReview">
+        <view class="menu-icon-wrap review-icon">
+          <text class="menu-icon">✅</text>
         </view>
         <view class="menu-content">
-          <text class="menu-text">类别管理</text>
-          <text class="menu-desc">管理商品类别（新增/编辑/删除）</text>
+          <text class="menu-text">审核商品</text>
+          <text class="menu-desc">审核待审核的商品并定价</text>
         </view>
-        <view class="menu-arrow">
-          <text>></text>
+        <view class="menu-arrow"><text>></text></view>
+      </view>
+      <view class="menu-item" bindtap="onMenuTap" data-type="financialReport">
+        <view class="menu-icon-wrap finance-icon">
+          <text class="menu-icon">📊</text>
         </view>
+        <view class="menu-content">
+          <text class="menu-text">财务统计报表</text>
+          <text class="menu-desc">采购成本、利润分析与趋势</text>
+        </view>
+        <view class="menu-arrow"><text>></text></view>
       </view>
     </view>
 
     <view class="menu-group">
-      <view class="menu-group-title">账号设置</view>
+      <view class="menu-group-title">设置</view>
       <view class="menu-item" bindtap="onMenuTap" data-type="editPassword">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-password">🔑</text>
+        <view class="menu-icon-wrap password-icon">
+          <text class="menu-icon">🔑</text>
         </view>
         <view class="menu-content">
           <text class="menu-text">修改密码</text>
           <text class="menu-desc">定期更换密码，保障账号安全</text>
         </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
+        <view class="menu-arrow"><text>></text></view>
       </view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="editProfile">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-profile">👤</text>
+      <view class="menu-item" bindtap="onMenuTap" data-type="clearCache">
+        <view class="menu-icon-wrap cache-icon">
+          <text class="menu-icon">🗑️</text>
         </view>
         <view class="menu-content">
-          <text class="menu-text">编辑资料</text>
-          <text class="menu-desc">修改昵称和头像</text>
+          <text class="menu-text">清理缓存</text>
+          <text class="menu-desc">清理本地商品图片缓存</text>
         </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
-      </view>
-    </view>
-
-    <view class="menu-group">
-      <view class="menu-group-title">其他</view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="about">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-about">ℹ️</text>
-        </view>
-        <view class="menu-content">
-          <text class="menu-text">关于我们</text>
-          <text class="menu-desc">版本信息</text>
-        </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
-      </view>
-      <view class="menu-item" bindtap="onMenuTap" data-type="help">
-        <view class="menu-icon-wrap">
-          <text class="menu-icon icon-help">❓</text>
-        </view>
-        <view class="menu-content">
-          <text class="menu-text">帮助与反馈</text>
-          <text class="menu-desc">遇到问题？联系我们</text>
-        </view>
-        <view class="menu-arrow">
-          <text>></text>
-        </view>
+        <view class="menu-arrow"><text>></text></view>
       </view>
     </view>
   </view>
@@ -205,4 +140,7 @@
 
   <!-- 底部占位 -->
   <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
 </view>

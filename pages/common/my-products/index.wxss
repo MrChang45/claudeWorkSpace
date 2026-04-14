@@ -1,0 +1,223 @@
+.container {
+  min-height: 100vh;
+  background: #F5F7FA;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== 顶部栏 ==================== */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.add-btn {
+  padding: 12rpx 28rpx;
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  border-radius: 40rpx;
+  color: #FFFFFF;
+}
+
+.add-btn-text {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+/* ==================== 筛选栏 ==================== */
+.filter-bar {
+  display: flex;
+  background: #FFFFFF;
+  padding: 16rpx 24rpx;
+  gap: 16rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.filter-item {
+  padding: 10rpx 28rpx;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+  background: #F3F4F6;
+  transition: all 0.2s;
+}
+
+.filter-item.active {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ==================== 商品列表 ==================== */
+.product-scroll {
+  flex: 1;
+}
+
+.product-list {
+  padding: 16rpx 24rpx;
+}
+
+.product-card {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid #F3F4F6;
+}
+
+.card-left {
+  flex-shrink: 0;
+}
+
+.card-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  background: #F9FAFB;
+}
+
+.card-info {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.card-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 6rpx;
+}
+
+.meta-category {
+  font-size: 22rpx;
+  color: #6B7280;
+  background: #F3F4F6;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.meta-spec {
+  font-size: 24rpx;
+  color: #0D9488;
+}
+
+.card-time {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 6rpx;
+}
+
+.card-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  margin-left: 16rpx;
+}
+
+/* ==================== 状态标签 ==================== */
+.status-tag {
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  white-space: nowrap;
+}
+
+.status-tag.pending {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-tag.approved {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.status-tag.rejected {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+/* ==================== 撤回按钮 ==================== */
+.withdraw-btn {
+  padding: 6rpx 20rpx;
+  border: 1rpx solid #EF4444;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  color: #EF4444;
+}
+
+.withdraw-btn:active {
+  background: #FEE2E2;
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 160rpx 40rpx;
+}
+
+.empty-icon { font-size: 80rpx; margin-bottom: 20rpx; opacity: 0.5; }
+.empty-title { font-size: 30rpx; font-weight: 600; color: #6B7280; margin-bottom: 8rpx; }
+.empty-desc { font-size: 26rpx; color: #9CA3AF; }
+
+/* ==================== 加载 ==================== */
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.6);
+  z-index: 999;
+}
+
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 4rpx solid #E5E7EB;
+  border-top-color: #0D9488;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==================== 底部安全区 ==================== */
+.safe-bottom {
+  height: calc(env(safe-area-inset-bottom) + 24rpx);
+}

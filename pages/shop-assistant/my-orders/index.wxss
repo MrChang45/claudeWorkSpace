@@ -16,36 +16,35 @@
   padding: 0 24rpx 24rpx;
 }
 
-/* 月份切换 */
-.month-switcher {
+/* 月份切换 - 内嵌到统计卡片内 */
+.stats-month-tabs {
   display: flex;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 16rpx;
+  background: #F3F4F6;
+  border-radius: 20rpx;
   padding: 6rpx;
-  margin-bottom: 20rpx;
-  backdrop-filter: blur(10px);
+  margin-bottom: 24rpx;
 }
 
-.switch-item {
+.month-tab {
   flex: 1;
   text-align: center;
-  padding: 16rpx 0;
-  border-radius: 12rpx;
+  padding: 14rpx 0;
+  border-radius: 16rpx;
   transition: all 0.3s ease;
 }
 
-.switch-item.active {
+.month-tab.active {
   background: #FFFFFF;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
 }
 
-.switch-text {
-  font-size: 28rpx;
+.tab-text {
+  font-size: 26rpx;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  color: #9CA3AF;
 }
 
-.switch-item.active .switch-text {
+.month-tab.active .tab-text {
   color: #0D9488;
 }
 
@@ -294,14 +293,13 @@
 .filter-scroll {
   white-space: nowrap;
   background: #FFFFFF;
-  padding: 0 24rpx;
   border-bottom: 1rpx solid #F3F4F6;
 }
 
 .filter-tabs {
   display: inline-flex;
   align-items: center;
-  padding: 16rpx 0;
+  padding: 16rpx 24rpx;
   gap: 8rpx;
 }
 

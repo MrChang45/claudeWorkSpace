@@ -369,17 +369,17 @@ App({
       return;
     }
 
-    // SUPER_ADMIN角色跳转到管理后台
+    // SUPER_ADMIN角色跳转到管理后台首页
     if (userInfo.role === 'SUPER_ADMIN') {
       wx.setStorageSync('lastProductCheckTime', Date.now());
-      wx.reLaunch({ url: '/pages/super-admin/user-management/index' });
+      wx.reLaunch({ url: '/pages/super-admin/home/index' });
       return;
     }
 
-    // PURCHASER角色跳转到全部采购单页
+    // PURCHASER角色跳转到采购岗首页
     if (userInfo.role === 'PURCHASER') {
-      this.syncBaseData();
-      wx.reLaunch({ url: '/pages/purchaser/orders/index' });
+      wx.setStorageSync('lastProductCheckTime', Date.now());
+      wx.reLaunch({ url: '/pages/purchaser/home/index' });
       return;
     }
 
@@ -446,8 +446,11 @@ App({
     }
 
     const roleRoutes = {
+      'SUPER_ADMIN': '/pages/super-admin/home/index',
       'SHOP_ASSISTANT': '/pages/shop-assistant/home/index',
       'SHOP_MANAGER': '/pages/shop-manager/home/index',
+      'AUDITOR': '/pages/auditor/home/index',
+      'PURCHASER': '/pages/purchaser/home/index',
       'BOSS': '/pages/boss/home/index'
     };
 
@@ -455,7 +458,7 @@ App({
     if (targetUrl) {
       wx.reLaunch({ url: targetUrl });
     } else {
-      wx.switchTab({ url: '/pages/super-admin/home/index' });
+      wx.reLaunch({ url: '/pages/login/login/login' });
     }
   },
 

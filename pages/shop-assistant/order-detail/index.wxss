@@ -247,6 +247,52 @@
   color: #374151;
 }
 
+.amount-sub-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* 差异高亮 */
+.amount-sub.diff-danger {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+  border-radius: 12rpx;
+  padding: 12rpx 16rpx;
+  margin: 16rpx -16rpx 0;
+}
+
+.amount-sub.diff-danger .amount-sub-value {
+  color: #DC2626;
+}
+
+.amount-sub.diff-success {
+  background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+  border-radius: 12rpx;
+  padding: 12rpx 16rpx;
+  margin: 16rpx -16rpx 0;
+}
+
+.amount-sub.diff-success .amount-sub-value {
+  color: #16A34A;
+}
+
+.diff-tag {
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.diff-tag-danger {
+  color: #DC2626;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.diff-tag-success {
+  color: #16A34A;
+  background: rgba(22, 163, 74, 0.1);
+}
+
 /* ==================== 采购明细 ==================== */
 .items-card {
   background: #FFFFFF;
@@ -287,10 +333,51 @@
   align-items: center;
   padding: 24rpx 0;
   border-bottom: 1rpx solid #F3F4F6;
+  border-radius: 12rpx;
+  transition: all 0.2s;
 }
 
 .product-item:last-child {
   border-bottom: none;
+}
+
+/* 未采购状态 - 置灰 */
+.product-item.not-purchased {
+  opacity: 0.5;
+  background: #F9FAFB;
+  padding: 16rpx 20rpx;
+  margin: 8rpx 0;
+}
+
+.product-item.not-purchased .item-name {
+  color: #9CA3AF;
+}
+
+/* 数量不符状态 - 橙色边框高亮 */
+.product-item.qty-mismatch {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  border: 2rpx solid #FB923C;
+  padding: 16rpx 20rpx;
+  margin: 8rpx 0;
+}
+
+/* 商品图片角标 */
+.item-image-wrap {
+  position: relative;
+}
+
+.not-purchased-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 600;
+  text-align: center;
+  padding: 4rpx 0;
+  border-radius: 12rpx 0 0 0;
 }
 
 /* 商品图片 */
@@ -362,6 +449,20 @@
   font-size: 22rpx;
   color: #0D9488;
   font-weight: 600;
+}
+
+.qty-actual.gray {
+  color: #9CA3AF;
+}
+
+.qty-mismatch-tag {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #EA580C;
+  background: #FFF7ED;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #FDBA74;
 }
 
 /* 商品金额 */

@@ -27,7 +27,7 @@ Page({
   onLoad() {
     // 加载分类
     this.loadCategories();
-    
+
     // 注册购物车监听
     const app = getApp();
     this._cartUpdateHandler = () => this.refreshCartQuantity();
@@ -71,12 +71,15 @@ Page({
       if (existing) {
         existing.quantity = item.quantity;
       } else {
+            // retail_price 已是分单位，直接存储
+        const retailPrice = Math.round(item.retail_price || 0);
         cart.push({
           _id: item.product_id,
           name: item.product_name,
           spec: item.spec || '',
           brand: item.brand || '',
-          purchase_price: item.purchase_price,
+          retailPrice: retailPrice,
+          price: retailPrice,
           image_url: item.image_url || '',
           quantity: item.quantity
         });
@@ -355,6 +358,17 @@ Page({
   },
 
   /**
+   * 新增商品
+   */
+  onAddProduct() {
+    const app = getApp();
+    const userInfo = app.globalData.userInfo || {};
+    wx.navigateTo({
+      url: `/pages/common/product-submit/index?role=SHOP_ASSISTANT&userId=${userInfo.id || ''}&userName=${encodeURIComponent(userInfo.name || '')}&storeId=${userInfo.storeId || ''}`
+    });
+  },
+
+  /**
    * 图片加载成功 - 异步缓存到本地
    */
   onImageLoad(e) {
@@ -387,9 +401,8 @@ Page({
     let cart = wx.getStorageSync('cart') || [];
     const existIndex = cart.findIndex(item => item._id === product._id);
 
-    // 店员角色使用零售价（云函数返回的已经是元，需转为分存储以统一）
-    const retailPrice = Math.round((product.retail_price || 0) * 100);
-    const purchasePrice = Math.round((product.purchase_price || 0) * 100);
+    // retail_price 已是分单位，直接存储
+    const retailPrice = Math.round(product.retail_price || 0);
 
     if (existIndex >= 0) {
       cart[existIndex].quantity += 1;
@@ -400,9 +413,8 @@ Page({
         brand: product.brand || '',
         spec: product.spec || '',
         imageUrl: this.data.productImageMap[product._id] || product.image_url || '',
-        purchasePrice: purchasePrice,
         retailPrice: retailPrice,
-        price: retailPrice, // 店员用零售价
+        price: retailPrice,
         quantity: 1
       });
     }

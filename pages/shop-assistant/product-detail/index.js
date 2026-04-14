@@ -12,7 +12,8 @@ Page({
     imageUrl: '',
     loading: true,
     hasCart: false,
-    productId: ''
+    productId: '',
+    subtotalAmount: '0.00'
   },
 
   onLoad(options) {
@@ -84,6 +85,7 @@ Page({
           imageUrl: cachedImage,
           loading: false
         });
+        this.updateSubtotal();
 
         // 异步缓存网络图片
         if (product.image_url && !imageCache.getLocalImage(productId)) {
@@ -101,11 +103,24 @@ Page({
   },
 
   /**
+   * 更新小计金额
+   */
+  updateSubtotal() {
+    const product = this.data.product;
+    const quantity = this.data.quantity;
+    // retail_price 已是分单位，直接计算
+    const retailPrice = product.retail_price || 0;
+    const subtotal = retailPrice * quantity;
+    this.setData({ subtotalAmount: (subtotal / 100).toFixed(2) });
+  },
+
+  /**
    * 数量减少
    */
   onDecrease() {
     if (this.data.quantity > 1) {
       this.setData({ quantity: this.data.quantity - 1 });
+      this.updateSubtotal();
     }
   },
 
@@ -114,6 +129,7 @@ Page({
    */
   onIncrease() {
     this.setData({ quantity: this.data.quantity + 1 });
+    this.updateSubtotal();
   },
 
   /**
@@ -131,9 +147,8 @@ Page({
     const { quantity } = this.data;
     let cart = wx.getStorageSync('cart') || [];
 
-    // 店员角色使用零售价（云函数返回元，转为分存储）
-    const retailPrice = Math.round((product.retail_price || 0) * 100);
-    const purchasePrice = Math.round((product.purchase_price || 0) * 100);
+    // retail_price 已是分单位，直接存储
+    const retailPrice = Math.round(product.retail_price || 0);
 
     // 获取本地缓存图片
     const localImage = imageCache.getLocalImage(product._id);
@@ -149,7 +164,6 @@ Page({
         brand: product.brand || '',
         spec: product.spec || '',
         imageUrl: localImage || product.image_url || '',
-        purchasePrice: purchasePrice,
         retailPrice: retailPrice,
         price: retailPrice,
         quantity: quantity

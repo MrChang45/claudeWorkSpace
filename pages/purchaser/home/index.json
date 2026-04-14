@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "custom-tabbar": "/components/custom-tabbar/index"
+  },
+  "navigationBarTitleText": "采购工作台",
+  "navigationBarBackgroundColor": "#2563EB",
+  "navigationBarTextStyle": "white"
+}

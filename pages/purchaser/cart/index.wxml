@@ -1,0 +1,143 @@
+<view class="container">
+  <!-- 引入价格格式化工具 -->
+  <wxs src="../../../utils/format.wxs" module="format" />
+
+  <!-- 重新提报提示 -->
+  <view class="resubmit-banner" wx:if="{{resubmitOrderId}}">
+    <text class="resubmit-banner-text">重新提报模式，提交后将替代原驳回订单</text>
+  </view>
+
+  <!-- 门店选择区 -->
+  <view class="store-section">
+    <view class="section-label">目标门店</view>
+    <picker mode="selector" range="{{stores}}" range-key="name" bindchange="onStoreChange">
+      <view class="store-picker">
+        <text class="{{selectedStoreId ? 'store-name-selected' : 'store-name-placeholder'}}">
+          {{selectedStoreName}}
+        </text>
+        <text class="picker-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 备注输入区 -->
+  <view class="remark-section">
+    <view class="section-label">备注信息</view>
+    <textarea
+      class="remark-input"
+      placeholder="请输入备注信息（可选）"
+      placeholder-class="remark-placeholder"
+      bindinput="onRemarkInput"
+      value="{{remark}}"
+      maxlength="200"
+    />
+  </view>
+
+  <!-- 草稿提示入口 -->
+  <view class="draft-entry" wx:if="{{draftCount > 0}}" bindtap="onToggleDrafts">
+    <view class="draft-entry-left">
+      <text class="draft-entry-icon">📝</text>
+      <text class="draft-entry-text">{{draftCount}}份草稿</text>
+    </view>
+    <text class="draft-entry-arrow">{{showDrafts ? '收起' : '查看'}}</text>
+  </view>
+
+  <!-- 草稿列表 -->
+  <view class="draft-list" wx:if="{{showDrafts && draftOrders.length > 0}}">
+    <view class="draft-item" wx:for="{{draftOrders}}" wx:key="draftId">
+      <view class="draft-header">
+        <text class="draft-time">{{item.formattedTime}}</text>
+        <text class="draft-amount">¥{{item.totalAmount}}</text>
+      </view>
+      <view class="draft-summary">
+        {{item.totalQuantity}}件商品，{{item.items.length}}种
+        <text class="draft-store" wx:if="{{item.storeName}}">｜{{item.storeName}}</text>
+      </view>
+      <view class="draft-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+      <view class="draft-actions">
+        <view class="draft-btn edit" catchtap="onEditDraft" data-id="{{item.draftId}}">
+          <text>继续编辑</text>
+        </view>
+        <view class="draft-btn submit" catchtap="onSubmitDraft" data-id="{{item.draftId}}">
+          <text>直接提交</text>
+        </view>
+        <view class="draft-btn delete" catchtap="onDeleteDraft" data-id="{{item.draftId}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 有商品时显示清单 -->
+  <view class="cart-list" wx:if="{{cartItems.length > 0}}">
+    <view class="cart-item" wx:for="{{cartItems}}" wx:key="_id">
+      <!-- 商品图片 -->
+      <view class="item-image-wrap">
+        <image
+          class="item-image"
+          src="{{imageMap[item._id] || item.imageUrl || '/images/default-product.png'}}"
+          mode="aspectFill"
+          binderror="onImageError"
+          data-id="{{item._id}}"
+        />
+      </view>
+
+      <!-- 商品信息 -->
+      <view class="item-info">
+        <text class="item-name">{{item.name}}</text>
+        <view class="item-meta">
+          <text class="meta-brand" wx:if="{{item.brand}}">{{item.brand}}</text>
+          <text class="meta-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+        </view>
+      </view>
+
+      <!-- 数量控制 -->
+      <view class="item-right">
+        <view class="quantity-control">
+          <view class="qty-btn minus {{item.quantity <= 1 ? 'disabled' : ''}}" catchtap="onDecrease" data-id="{{item._id}}">
+            <text>-</text>
+          </view>
+          <text class="qty-value">{{item.quantity}}</text>
+          <view class="qty-btn plus" catchtap="onIncrease" data-id="{{item._id}}">
+            <text>+</text>
+          </view>
+        </view>
+        <view class="delete-btn" catchtap="onDeleteItem" data-id="{{item._id}}">
+          <text>删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态（无商品且无草稿展开） -->
+  <view class="empty-state" wx:if="{{cartItems.length === 0}}">
+    <text class="empty-icon">🛒</text>
+    <text class="empty-title">采购清单是空的</text>
+    <text class="empty-desc">快去选购商品吧</text>
+    <view class="go-shopping-btn" bindtap="onGoShopping">
+      <text>去选购</text>
+    </view>
+  </view>
+
+  <!-- 底部结算栏 -->
+  <view class="bottom-bar" wx:if="{{cartItems.length > 0}}">
+    <view class="total-info">
+      <text class="total-label">合计金额</text>
+      <view class="total-row">
+        <text class="total-amount">¥{{totalAmount}}</text>
+        <text class="total-count">共{{totalQuantity}}件</text>
+      </view>
+    </view>
+    <view class="action-buttons">
+      <view class="btn-save" catchtap="onSaveDraft">
+        <text>存草稿</text>
+      </view>
+      <view class="btn-submit {{!selectedStoreId ? 'disabled' : ''}}" catchtap="onSubmitOrder">
+        <text>提交提报</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

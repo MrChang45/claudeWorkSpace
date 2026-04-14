@@ -260,6 +260,28 @@
   letter-spacing: 1rpx;
 }
 
+/* ==================== 小计金额 ==================== */
+.subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx dashed #E5E7EB;
+}
+
+.subtotal-label {
+  font-size: 28rpx;
+  color: #6B7280;
+  font-weight: 500;
+}
+
+.subtotal-value {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #0D9488;
+}
+
 /* ==================== 底部占位 ==================== */
 .bottom-placeholder {
   /* 高度由内联style动态设置 */

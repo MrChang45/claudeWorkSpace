@@ -1,9 +1,5 @@
 {
-  "navigationBarTitleText": "我的提报",
-  "navigationBarBackgroundColor": "#1A1A2E",
-  "navigationBarTextStyle": "white",
-  "enablePullDownRefresh": true,
-  "onReachBottomDistance": 100,
+  "navigationBarTitleText": "门店提报",
   "usingComponents": {
     "custom-tabbar": "/components/custom-tabbar/index"
   }

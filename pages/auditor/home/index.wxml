@@ -21,12 +21,22 @@
           <text class="overview-period">{{displayMonth}}</text>
           <text class="overview-label">审核统计</text>
         </view>
-        <view class="month-switcher">
-          <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
-            <text class="switch-text">本月</text>
-          </view>
-          <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
-            <text class="switch-text">上月</text>
+        <view class="overview-header-right">
+          <!-- 门店筛选 -->
+          <picker mode="selector" range="{{storeOptions}}" range-key="name" value="{{storePickerIndex}}" bindchange="onStoreChange">
+            <view class="store-picker">
+              <text class="store-picker-text">{{selectedStoreName}}</text>
+              <text class="store-picker-arrow">▼</text>
+            </view>
+          </picker>
+          <!-- 月份切换 -->
+          <view class="month-switcher">
+            <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
+              <text class="switch-text">本月</text>
+            </view>
+            <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
+              <text class="switch-text">上月</text>
+            </view>
           </view>
         </view>
       </view>

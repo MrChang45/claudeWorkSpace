@@ -2,7 +2,7 @@
   "usingComponents": {
     "custom-tabbar": "/components/custom-tabbar/index"
   },
-  "navigationBarTitleText": "用户管理",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTitleText": "账户管理",
+  "navigationBarBackgroundColor": "#6366F1",
   "navigationBarTextStyle": "white"
 }

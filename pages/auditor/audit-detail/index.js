@@ -56,17 +56,41 @@ Page({
           order.created_at = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
+        // 金额差异
+        let amountDiff = 0;
+        let diffType = '';
+        if (order.actual_amount && order.report_amount) {
+          amountDiff = order.actual_amount - order.report_amount;
+          if (amountDiff > 0) {
+            diffType = 'danger';
+          } else if (amountDiff < 0) {
+            diffType = 'success';
+          }
+          amountDiff = Math.abs(amountDiff).toFixed(2);
+        }
+
         // 金额处理
         if (order.report_amount && typeof order.report_amount === 'number') {
           order.report_amount = order.report_amount.toFixed(2);
         }
+        if (order.actual_amount && typeof order.actual_amount === 'number') {
+          order.actual_amount = order.actual_amount.toFixed(2);
+        }
 
-        // 商品明细 - 图片本地缓存
+        // 商品明细 - 图片本地缓存、状态标识
         const items = (res.data.items || []).map(item => {
           if (item.product_id && item.image_url) {
             item.imageMap = imageCache.getImageSync(item.product_id, item.image_url);
           } else if (item.image_url) {
             item.imageMap = item.image_url;
+          }
+          // 数量状态标识
+          if (!item.actual_quantity || item.actual_quantity === 0) {
+            item.qtyStatus = 'not-purchased';
+          } else if (item.actual_quantity !== item.quantity) {
+            item.qtyStatus = 'qty-mismatch';
+          } else {
+            item.qtyStatus = '';
           }
           return item;
         });
@@ -74,7 +98,9 @@ Page({
         this.setData({
           order,
           items,
-          statusDesc: this.getStatusDesc(order.status)
+          statusDesc: this.getStatusDesc(order.status),
+          amountDiff: amountDiff || '',
+          diffType: diffType || ''
         });
       } else {
         wx.showToast({ title: res.message || '加载失败', icon: 'none' });

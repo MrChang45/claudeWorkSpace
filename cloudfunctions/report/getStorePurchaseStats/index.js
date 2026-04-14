@@ -67,28 +67,56 @@ exports.main = async (event, context) => {
     }
 
     if (!targetStoreId) {
-      return { code: 400, message: '您没有关联门店' };
+      return { code: 400, message: '请选择门店' };
     }
 
     // 查询门店名称
     let storeName = user.store_name || '';
     if (storeId && storeId !== user.store_id) {
-      const storeRes = await db.collection('store').doc(storeId).get();
-      if (storeRes.data) {
-        storeName = storeRes.data.name;
+      try {
+        const storeRes = await db.collection('store').doc(storeId).get();
+        if (storeRes.data) {
+          storeName = storeRes.data.name;
+        }
+      } catch (e) {
+        // 门店不存在，使用空名称
+        storeName = '';
       }
     }
 
     // 构建时间查询
     const timeQuery = { store_id: targetStoreId };
 
-    if (startDate) {
-      timeQuery.created_at = timeQuery.created_at || {};
-      timeQuery.created_at.$gte = new Date(startDate);
+    if (startDate && endDate) {
+      const start = new Date(startDate + 'T00:00:00.000Z');
+      const end = new Date(endDate + 'T23:59:59.999Z');
+      timeQuery.created_at = db.command.gte(start).and(db.command.lte(end));
+    } else if (startDate) {
+      const start = new Date(startDate + 'T00:00:00.000Z');
+      timeQuery.created_at = db.command.gte(start);
+    } else if (endDate) {
+      const end = new Date(endDate + 'T23:59:59.999Z');
+      timeQuery.created_at = db.command.lte(end);
     }
-    if (endDate) {
-      timeQuery.created_at = timeQuery.created_at || {};
-      timeQuery.created_at.$lte = new Date(endDate + 'T23:59:59');
+
+    // 分页查询辅助函数
+    async function getAllRecords(collection, query, fieldSpec) {
+      const allData = [];
+      let skip = 0;
+      const limit = 100;
+      let hasMore = true;
+      while (hasMore) {
+        let q = db.collection(collection).where(query).skip(skip).limit(limit);
+        if (fieldSpec) q = q.field(fieldSpec);
+        const res = await q.get();
+        allData.push(...(res.data || []));
+        if ((res.data || []).length < limit) {
+          hasMore = false;
+        } else {
+          skip += limit;
+        }
+      }
+      return allData;
     }
 
     // 统计各状态订单数量
@@ -101,17 +129,17 @@ exports.main = async (event, context) => {
       delivered: 0
     };
 
-    const ordersRes = await db.collection('purchase_order')
-      .where(timeQuery)
-      .field({ status: true, report_amount: true, actual_amount: true })
-      .get();
+    const allOrders = await getAllRecords('purchase_order', timeQuery, { status: true, report_amount: true, actual_amount: true });
 
     let reportAmount = 0;
     let actualAmount = 0;
 
-    (ordersRes.data || []).forEach(order => {
-      statusCounts.total++;
-      reportAmount += order.report_amount || 0;
+    allOrders.forEach(order => {
+      // 订单数排除驳回订单
+      if (order.status !== 'REJECTED') {
+        statusCounts.total++;
+        reportAmount += order.report_amount || 0;
+      }
       actualAmount += order.actual_amount || 0;
 
       switch (order.status) {
@@ -141,24 +169,21 @@ exports.main = async (event, context) => {
         created_at: db.command.gte(monthDate).and(db.command.lte(nextMonth))
       };
 
-      const monthReportRes = await db.collection('purchase_order')
-        .where(monthQuery)
-        .field({ report_amount: true })
-        .get();
+      const monthReportData = await getAllRecords('purchase_order', {
+        ...monthQuery,
+        status: db.command.neq('REJECTED')
+      }, { report_amount: true });
 
-      const monthActualRes = await db.collection('purchase_order')
-        .where({
-          ...monthQuery,
-          status: db.command.in(['PURCHASED', 'DELIVERED'])
-        })
-        .field({ actual_amount: true })
-        .get();
+      const monthActualData = await getAllRecords('purchase_order', {
+        ...monthQuery,
+        status: db.command.in(['PURCHASED', 'DELIVERED'])
+      }, { actual_amount: true });
 
       let monthReport = 0;
-      (monthReportRes.data || []).forEach(o => monthReport += o.report_amount || 0);
+      monthReportData.forEach(o => monthReport += o.report_amount || 0);
 
       let monthActual = 0;
-      (monthActualRes.data || []).forEach(o => monthActual += o.actual_amount || 0);
+      monthActualData.forEach(o => monthActual += o.actual_amount || 0);
 
       monthlyTrend.push({
         month: `${monthDate.getFullYear()}-${(monthDate.getMonth() + 1).toString().padStart(2, '0')}`,
@@ -167,22 +192,24 @@ exports.main = async (event, context) => {
       });
     }
 
-    // 按类别统计
-    const ordersForItems = await db.collection('purchase_order')
-      .where(timeQuery)
-      .field({ _id: true })
-      .get();
+    // 按类别统计 - 排除驳回订单
+    const nonRejectedQuery = { ...timeQuery, status: db.command.neq('REJECTED') };
+    const ordersForItems = await getAllRecords('purchase_order', nonRejectedQuery, { _id: true });
 
-    const orderIds = (ordersForItems.data || []).map(o => o._id);
+    const orderIds = ordersForItems.map(o => o._id);
     const categoryStats = [];
 
     if (orderIds.length > 0) {
-      const itemsRes = await db.collection('purchase_order_item')
-        .where({ order_id: db.command.in(orderIds) })
-        .get();
+      // 分批查询order_item（in操作最多支持100个值）
+      const itemData = [];
+      for (let i = 0; i < orderIds.length; i += 100) {
+        const batchIds = orderIds.slice(i, i + 100);
+        const batchItems = await getAllRecords('purchase_order_item', { order_id: db.command.in(batchIds) });
+        itemData.push(...batchItems);
+      }
 
       const catMap = {};
-      (itemsRes.data || []).forEach(item => {
+      itemData.forEach(item => {
         const catName = item.category_name || '未知';
         if (!catMap[catName]) {
           catMap[catName] = {

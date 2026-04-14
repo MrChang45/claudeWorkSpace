@@ -1,0 +1,171 @@
+<view class="container">
+  <!-- 顶部用户区 -->
+  <view class="header-section">
+    <view class="header-content">
+      <view class="user-info">
+        <text class="greeting">{{greeting}}，{{userInfo.name}}</text>
+        <text class="current-date">{{currentDate}}</text>
+      </view>
+      <view class="pending-badge" wx:if="{{stats.approvedCount + stats.purchasingCount > 0}}" bindtap="goToOrders">
+        <text class="badge-num">{{stats.approvedCount + stats.purchasingCount}}</text>
+        <text class="badge-label">待采购</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="overview-section">
+    <view class="overview-card">
+      <view class="overview-header">
+        <view class="overview-header-left">
+          <text class="overview-period">{{displayMonth}}</text>
+          <text class="overview-label">采购统计</text>
+        </view>
+        <view class="overview-header-right">
+          <picker mode="selector" range="{{storeOptions}}" range-key="name" value="{{storePickerIndex}}" bindchange="onStoreChange">
+            <view class="store-picker">
+              <text class="store-picker-text">{{selectedStoreName}}</text>
+              <text class="store-picker-arrow">▼</text>
+            </view>
+          </picker>
+          <view class="month-switcher">
+            <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
+              <text class="switch-text">本月</text>
+            </view>
+            <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
+              <text class="switch-text">上月</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="overview-amount">
+        <view class="amount-main">
+          <text class="amount-value">{{stats.totalAmount}}</text>
+          <text class="amount-label">提报金额(元)</text>
+        </view>
+        <view class="amount-divider"></view>
+        <view class="amount-sub">
+          <text class="amount-sub-value">{{stats.totalCount}}</text>
+          <text class="amount-sub-label">订单数</text>
+        </view>
+      </view>
+
+      <view class="status-distribution">
+        <view class="status-item">
+          <view class="status-dot warning"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.pendingCount}}</text>
+            <text class="status-text">待审核</text>
+          </view>
+        </view>
+        <view class="status-item">
+          <view class="status-dot primary"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.approvedCount + stats.purchasingCount}}</text>
+            <text class="status-text">待采购</text>
+          </view>
+        </view>
+        <view class="status-item">
+          <view class="status-dot info"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.pendingDeliveryCount}}</text>
+            <text class="status-text">待到货</text>
+          </view>
+        </view>
+        <view class="status-item">
+          <view class="status-dot success"></view>
+          <view class="status-info">
+            <text class="status-num">{{stats.deliveredCount}}</text>
+            <text class="status-text">已到货</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="shortcut-section">
+    <view class="shortcut-item" bindtap="goToCart">
+      <view class="shortcut-icon cart-icon">
+        <text>🛒</text>
+      </view>
+      <text class="shortcut-text">采购清单</text>
+    </view>
+    <view class="shortcut-item" bindtap="goToImportProducts">
+      <view class="shortcut-icon import-icon">
+        <text>📥</text>
+      </view>
+      <text class="shortcut-text">录入商品</text>
+    </view>
+    <view class="shortcut-item" bindtap="goToProductList">
+      <view class="shortcut-icon product-icon">
+        <text>📦</text>
+      </view>
+      <text class="shortcut-text">商品管理</text>
+    </view>
+    <view class="shortcut-item" bindtap="goToOrders">
+      <view class="shortcut-icon order-icon">
+        <text>📋</text>
+      </view>
+      <text class="shortcut-text">全部订单</text>
+    </view>
+  </view>
+
+  <!-- 待采购和采购中订单 -->
+  <view class="pending-section">
+    <view class="section-header">
+      <text class="section-title">待采购和采购中订单</text>
+      <text class="section-more" bindtap="goToOrders">查看全部 ›</text>
+    </view>
+
+    <view class="pending-list" wx:if="{{pendingList.length > 0}}">
+      <view class="pending-card" wx:for="{{pendingList}}" wx:key="_id" bindtap="onOrderTap" data-id="{{item._id}}" data-status="{{item.status}}">
+        <view class="card-top">
+          <view class="card-store">
+            <text class="store-icon">🏪</text>
+            <text class="store-name">{{item.store_name}}</text>
+          </view>
+          <view class="status-badge status-{{item.status}}">
+            <text>{{statusText[item.status]}}</text>
+          </view>
+        </view>
+        <view class="card-mid">
+          <view class="card-info">
+            <text class="info-label">提报金额</text>
+            <text class="info-value amount">¥{{item.report_amount}}</text>
+          </view>
+          <view class="card-info">
+            <text class="info-label">商品</text>
+            <text class="info-value">{{item.item_count}}种</text>
+          </view>
+          <view class="card-info">
+            <text class="info-label">提报时间</text>
+            <text class="info-value time">{{item.created_at}}</text>
+          </view>
+        </view>
+        <view class="card-action" wx:if="{{item.status === 'APPROVED' || item.status === 'PURCHASING'}}">
+          <view class="btn-go-purchase" catchtap="onStartPurchase" data-id="{{item._id}}" data-status="{{item.status}}">
+            <text>{{item.status === 'PURCHASING' ? '继续采购' : '去采购'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:elif="{{!loading}}">
+      <text class="empty-icon">🎉</text>
+      <text class="empty-title">暂无待采购订单</text>
+      <text class="empty-desc">所有采购订单已处理完毕</text>
+    </view>
+
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

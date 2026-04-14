@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "财务统计报表",
+  "navigationBarBackgroundColor": "#1D4ED8",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": false,
+  "usingComponents": {}
+}

@@ -1,6 +1,6 @@
 ﻿/**
  * @fileOverview 老板我的页面
- * @description 老板角色个人信息页
+ * @description 紫色主题，老板专属审批统计
  */
 
 const cloud = require('../../../libs/cloudcall');
@@ -8,53 +8,69 @@ const cloud = require('../../../libs/cloudcall');
 Page({
   data: {
     userInfo: null,
-    stats: null
+    stats: {
+      todayApproved: 0,
+      todayRejected: 0,
+      monthApproved: 0,
+      monthRejected: 0,
+      monthApprovedAmount: '0.00',
+      monthRejectedAmount: '0.00'
+    }
   },
 
   onLoad() {
     const app = getApp();
     this.setData({ userInfo: app.globalData.userInfo });
-    this.loadStats();
   },
 
   onShow() {
-    // 更新用户信息
     const app = getApp();
     this.setData({ userInfo: app.globalData.userInfo });
+    this.loadStats();
   },
 
   /**
-   * 加载今日统计
+   * 加载审批统计
    */
   async loadStats() {
     try {
-      const today = new Date();
-      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
 
-      // 获取今日提报
       const res = await cloud.callFunctionQuiet({
-        name: 'purchase/getMyPurchaseOrders',
-        data: { pageSize: 100, startDate: dateStr }
+        name: 'audit/getAuditHistory',
+        data: { limit: 200 }
       });
 
-      if (res.code === 0) {
-        const orders = res.data.list || [];
-        const todayCount = orders.length;
-        const todayPending = orders.filter(o => o.status === 'PENDING_AUDIT').length;
-        const todayApproved = orders.filter(o => ['APPROVED', 'PURCHASING', 'PENDING_DELIVERY', 'DELIVERED'].includes(o.status)).length;
+      if (res.code === 0 && res.data) {
+        const logs = res.data || [];
 
-        let todayAmount = 0;
-        orders.forEach(o => {
-          todayAmount += parseFloat(o.report_amount || 0);
+        // 今日统计
+        const todayLogs = logs.filter(l => {
+          const d = new Date(l.created_at);
+          const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          return ds === todayStr;
         });
+
+        // 本月统计
+        const monthLogs = logs.filter(l => {
+          const d = new Date(l.created_at);
+          const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          return ds >= monthStart;
+        });
+
+        const todayApproved = todayLogs.filter(l => l.action === 'APPROVE').length;
+        const todayRejected = todayLogs.filter(l => l.action === 'REJECT').length;
+        const monthApproved = monthLogs.filter(l => l.action === 'APPROVE').length;
+        const monthRejected = monthLogs.filter(l => l.action === 'REJECT').length;
 
         this.setData({
           stats: {
-            date: dateStr,
-            todayCount: todayCount,
-            todayPending: todayPending,
-            todayApproved: todayApproved,
-            todayAmount: todayAmount.toFixed(2)
+            todayApproved,
+            todayRejected,
+            monthApproved,
+            monthRejected
           }
         });
       }
@@ -68,16 +84,15 @@ Page({
    */
   onMenuTap(e) {
     const type = e.currentTarget.dataset.type;
-
     switch (type) {
       case 'bossDashboard':
-        this.goToBossDashboard();
+        wx.navigateTo({ url: '/pages/boss/dashboard/index' });
         break;
       case 'storeReport':
-        this.goToStoreReport();
+        wx.navigateTo({ url: '/pages/boss/report/index' });
         break;
       case 'editPassword':
-        this.goToEditPassword();
+        wx.navigateTo({ url: '/pages/common/edit-password/index' });
         break;
       case 'about':
         this.showAbout();
@@ -85,30 +100,6 @@ Page({
     }
   },
 
-  /**
-   * 跳转数据大盘
-   */
-  goToBossDashboard() {
-    wx.reLaunch({ url: '/pages/boss/boss-home' });
-  },
-
-  /**
-   * 跳转门店报表
-   */
-  goToStoreReport() {
-    wx.reLaunch({ url: '/pages/boss/boss-report' });
-  },
-
-  /**
-   * 跳转修改密码
-   */
-  goToEditPassword() {
-    wx.navigateTo({ url: '/pages/common/edit-password/index' });
-  },
-
-  /**
-   * 显示关于信息
-   */
   showAbout() {
     wx.showModal({
       title: '关于我们',
@@ -118,9 +109,6 @@ Page({
     });
   },
 
-  /**
-   * 退出登录
-   */
   onLogout() {
     wx.showModal({
       title: '退出登录',

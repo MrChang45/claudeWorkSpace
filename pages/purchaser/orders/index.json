@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "全部采购单",
+  "navigationBarBackgroundColor": "#1D4ED8",
+  "navigationBarTextStyle": "white",
   "usingComponents": {
     "custom-tabbar": "/components/custom-tabbar/index"
   },

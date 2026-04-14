@@ -115,6 +115,12 @@
       "memorySize": 256
     },
     {
+      "name": "product-reviewProduct",
+      "dir": "./cloudfunctions/product/reviewProduct",
+      "timeout": 15,
+      "memorySize": 256
+    },
+    {
       "name": "product-importProducts",
       "dir": "./cloudfunctions/product/importProducts",
       "timeout": 60,
@@ -202,6 +208,12 @@
       "name": "report-getStorePurchaseStats",
       "dir": "./cloudfunctions/report/getStorePurchaseStats",
       "timeout": 15,
+      "memorySize": 256
+    },
+    {
+      "name": "report-getPurchaserFinanceReport",
+      "dir": "./cloudfunctions/report/getPurchaserFinanceReport",
+      "timeout": 30,
       "memorySize": 256
     },
     {

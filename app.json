@@ -32,10 +32,14 @@
     "pages/auditor/audit-detail/index",
     "pages/auditor/history/index",
     "pages/auditor/profile/index",
+    "pages/purchaser/home/index",
+    "pages/purchaser/cart/index",
     "pages/purchaser/orders/index",
+    "pages/purchaser/order-detail/index",
     "pages/purchaser/purchase-execute/index",
     "pages/purchaser/product-list/index",
     "pages/purchaser/product-detail/index",
+    "pages/purchaser/product-edit/index",
     "pages/purchaser/import-products/index",
     "pages/purchaser/profile/index",
     "pages/boss/home/index",
@@ -44,7 +48,12 @@
     "pages/boss/profile/index",
     "pages/boss/store-detail/index",
     "pages/boss/dashboard/index",
-    "pages/common/edit-password/index"
+    "pages/common/edit-password/index",
+    "pages/common/product-submit/index",
+    "pages/common/my-products/index",
+    "pages/purchaser/product-review/index",
+    "pages/purchaser/review-detail/index",
+    "pages/purchaser/financial-report/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -63,15 +72,12 @@
       { "pagePath": "pages/shop-assistant/home/index", "text": "首页" },
       { "pagePath": "pages/shop-assistant/product-list/index", "text": "采购" },
       { "pagePath": "pages/shop-assistant/my-orders/index", "text": "提报" },
-      { "pagePath": "pages/shop-assistant/profile/index", "text": "我的" },
       { "pagePath": "pages/shop-manager/home/index", "text": "首页" },
+      { "pagePath": "pages/shop-manager/my-orders/index", "text": "提报" },
       { "pagePath": "pages/auditor/home/index", "text": "首页" },
-      { "pagePath": "pages/auditor/audit-list/index", "text": "待审核" },
-      { "pagePath": "pages/auditor/history/index", "text": "历史" },
-      { "pagePath": "pages/auditor/profile/index", "text": "我的" },
-      { "pagePath": "pages/purchaser/orders/index", "text": "订单" },
-      { "pagePath": "pages/boss/home/index", "text": "首页" },
-      { "pagePath": "pages/login/login/login", "text": "登录" }
+      { "pagePath": "pages/auditor/audit-list/index", "text": "审核" },
+      { "pagePath": "pages/purchaser/home/index", "text": "首页" },
+      { "pagePath": "pages/boss/home/index", "text": "首页" }
     ]
   },
   "style": "v2",

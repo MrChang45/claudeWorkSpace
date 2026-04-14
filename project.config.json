@@ -30,8 +30,16 @@
       { "type": "folder", "value": "backup" },
       { "type": "folder", "value": ".qoder" },
       { "type": "folder", "value": ".spec-workflow" },
+      { "type": "folder", "value": "cloudfunctions" },
+      { "type": "folder", "value": "database" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": "node_modules" },
       { "type": "file", "value": "CLAUDE.md" },
-      { "type": "file", "value": "README.md" }
+      { "type": "file", "value": "README.md" },
+      { "type": "file", "value": "门店采购管理小程序_需求规格说明书.md" },
+      { "type": "file", "value": ".env.local" },
+      { "type": "file", "value": "package-lock.json" },
+      { "type": "file", "value": "cloudbaserc.json" }
     ],
     "include": []
   },

@@ -1,28 +1,115 @@
-<view class="container">
-  <view class="status-card">
-    <text class="status-text">{{orderStatusText[order.status]}}</text>
-    <text class="status-desc">{{statusDesc}}</text>
-  </view>
-  <view class="order-info card">
-    <view class="info-row"><text class="info-label">订单编号</text><text class="info-value">{{order.order_no}}</text></view>
-    <view class="info-row"><text class="info-label">门店</text><text class="info-value">{{order.store_name}}</text></view>
-    <view class="info-row"><text class="info-label">提报时间</text><text class="info-value">{{order.created_at}}</text></view>
-    <view class="info-row" wx:if="{{order.remark}}"><text class="info-label">备注</text><text class="info-value">{{order.remark}}</text></view>
-  </view>
-  <view class="items-section card">
-    <text class="section-title">采购明细</text>
-    <view class="item-row" wx:for="{{items}}" wx:key="_id">
-      <view class="item-info"><text class="item-name">{{item.product_name}}</text><text class="item-spec">{{item.spec}}</text></view>
-      <view class="item-quantity"><text>需求: {{item.quantity}}</text><text wx:if="{{item.actual_quantity}}">实采: {{item.actual_quantity}}</text></view>
-      <view class="item-amount"><text class="report-amount">¥{{item.purchase_price}}</text></view>
+<view class="container {{order.status === 'REJECTED' ? 'has-reject-bar' : ''}}">
+  <!-- 驳回固定顶栏 -->
+  <view class="reject-top-bar" wx:if="{{order.status === 'REJECTED'}}">
+    <view class="reject-top-info">
+      <text class="reject-top-icon">⚠️</text>
+      <view class="reject-top-text">
+        <text class="reject-top-title">已驳回</text>
+        <text class="reject-top-reason" wx:if="{{order.reject_reason}}">{{order.reject_reason}}</text>
+      </view>
+    </view>
+    <view class="resubmit-top-btn" bindtap="onResubmit">
+      <text>重新提报</text>
     </view>
   </view>
-  <view class="amount-summary card">
-    <view class="summary-row"><text>提报金额</text><text class="amount">¥{{order.report_amount}}</text></view>
-    <view class="summary-row" wx:if="{{order.actual_amount > 0}}"><text>实际执行金额</text><text class="amount">¥{{order.actual_amount}}</text></view>
+
+  <!-- 顶部状态区 -->
+  <view class="status-header status-{{order.status}}">
+    <view class="status-icon-wrap">
+      <text class="status-icon">{{statusIcon[order.status]}}</text>
+    </view>
+    <text class="status-title">{{orderStatusText[order.status]}}</text>
+    <text class="status-desc">{{statusDesc}}</text>
   </view>
-  <view class="reject-reason card" wx:if="{{order.status === 'REJECTED' && order.reject_reason}}">
-    <text class="reason-title">驳回原因</text><text class="reason-content">{{order.reject_reason}}</text>
-    <button class="btn btn-primary" bindtap="onResubmit">重新提报</button>
+
+  <!-- 订单基本信息 -->
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">订单编号</text>
+      <text class="info-value mono">{{order.order_no}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报门店</text>
+      <text class="info-value">{{order.store_name}}</text>
+    </view>
+    <view class="info-row" wx:if="{{order.applicant_name}}">
+      <text class="info-label">提报人</text>
+      <text class="info-value">{{order.applicant_name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">提报时间</text>
+      <text class="info-value">{{order.created_at}}</text>
+    </view>
+    <view class="info-row" wx:if="{{order.remark}}">
+      <text class="info-label">备注</text>
+      <text class="info-value remark">{{order.remark}}</text>
+    </view>
   </view>
+
+  <!-- 金额汇总 -->
+  <view class="amount-card">
+    <view class="amount-main">
+      <text class="amount-label">提报金额</text>
+      <text class="amount-value">¥{{order.report_amount}}</text>
+    </view>
+    <view class="amount-sub {{diffType ? 'diff-' + diffType : ''}}" wx:if="{{order.actual_amount > 0}}">
+      <text class="amount-sub-label">实际执行金额</text>
+      <view class="amount-sub-right">
+        <text class="amount-sub-value">¥{{order.actual_amount}}</text>
+        <text class="diff-tag diff-tag-{{diffType}}" wx:if="{{diffType}}">{{diffType === 'danger' ? '超支' : '节约'}} ¥{{amountDiff}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 采购明细 -->
+  <view class="items-card">
+    <view class="items-header">
+      <text class="items-title">采购明细</text>
+      <text class="items-count">{{items.length}}种商品</text>
+    </view>
+
+    <view class="items-list">
+      <!-- 待审核/已驳回/待采购状态：基础显示 -->
+      <block wx:if="{{order.status === 'PENDING_AUDIT' || order.status === 'REJECTED' || order.status === 'APPROVED'}}">
+        <view class="product-item" wx:for="{{items}}" wx:key="_id">
+          <view class="item-image-wrap">
+            <image class="item-image" src="{{item.imageMap || item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
+          </view>
+          <view class="item-detail">
+            <text class="item-name">{{item.product_name}}</text>
+            <view class="item-spec-row">
+              <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
+              <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+            </view>
+            <view class="item-qty">
+              <text class="qty-demand">需求 {{item.quantity}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <!-- 采购中/待到货/已到货状态：显示采购状态 -->
+      <block wx:else>
+        <view class="product-item {{item.qtyStatus}}" wx:for="{{items}}" wx:key="_id">
+          <view class="item-image-wrap">
+            <image class="item-image" src="{{item.imageMap || item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
+            <view class="not-purchased-tag" wx:if="{{item.qtyStatus === 'not-purchased'}}">未采购</view>
+          </view>
+          <view class="item-detail">
+            <text class="item-name">{{item.product_name}}</text>
+            <view class="item-spec-row">
+              <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
+              <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+            </view>
+            <view class="item-qty">
+              <text class="qty-demand">需求 {{item.quantity}}</text>
+              <text class="qty-actual {{item.qtyStatus === 'not-purchased' ? 'gray' : ''}}" wx:if="{{item.actual_quantity > 0}}">实采 {{item.actual_quantity}}</text>
+              <text class="qty-mismatch-tag" wx:if="{{item.qtyStatus === 'qty-mismatch'}}">数量不符</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="bottom-placeholder"></view>
 </view>

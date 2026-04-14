@@ -80,8 +80,8 @@
         <view class="shortcut-icon-wrap history">
           <text class="shortcut-icon">📊</text>
         </view>
-        <text class="shortcut-label">审核历史</text>
-        <text class="shortcut-desc">查看记录</text>
+        <text class="shortcut-label">已驳回</text>
+        <text class="shortcut-desc">{{stats.rejectedCount > 0 ? stats.rejectedCount + '条' : '暂无'}}</text>
       </view>
       <view class="shortcut-item" bindtap="goToAuditList">
         <view class="shortcut-icon-wrap list">

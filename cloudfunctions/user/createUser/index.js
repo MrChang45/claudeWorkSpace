@@ -6,8 +6,8 @@
  * - 超管手动创建员工账户
  * - 自动生成6位随机密码
  * - 店员/店长必须关联门店（除总部外的门店）
- * - 审核岗必须关联总部
- * - 采购岗/老板/超管不关联门店
+ * - 审核岗/采购岗必须关联总部
+ * - 老板/超管不关联门店
  */
 
 const cloud = require('wx-server-sdk');
@@ -32,6 +32,9 @@ const ROLE_NAME_MAP = {
 
 // 需要关联门店的角色
 const STORE_REQUIRED_ROLES = ['SHOP_ASSISTANT', 'SHOP_MANAGER'];
+
+// 需要关联总部的角色
+const HQ_REQUIRED_ROLES = ['AUDITOR', 'PURCHASER'];
 
 /**
  * 生成6位随机密码
@@ -87,17 +90,18 @@ exports.main = async (event, context) => {
       return { code: 400, message: '店员/店长必须选择所属门店' };
     }
 
-    // 审核岗必须关联总部
-    if (role === 'AUDITOR' && !store_id) {
-      return { code: 400, message: '审核岗必须选择总部' };
+    // 审核岗/采购岗必须关联总部
+    if (HQ_REQUIRED_ROLES.includes(role) && !store_id) {
+      return { code: 400, message: `${ROLE_NAME_MAP[role]}必须选择总部` };
     }
 
-    // 审核岗只能关联总部（如果关联了门店）
+    // 验证门店关联合法性
     if (store_id) {
-      // 审核岗/采购岗/老板不能关联门店
-      if (role === 'AUDITOR') {
-        // 审核岗已在上面检查必须有门店，接下来检查是否是总部
+      // 审核岗/采购岗只能关联总部
+      if (HQ_REQUIRED_ROLES.includes(role)) {
+        // 下面会验证是否是总部
       } else if (!STORE_REQUIRED_ROLES.includes(role)) {
+        // 老板/超管不能关联门店
         return { code: 400, message: '该角色不能关联门店' };
       }
     }
@@ -126,9 +130,9 @@ exports.main = async (event, context) => {
         return { code: 400, message: '该门店已停用' };
       }
 
-      // 审核岗只能关联总部
-      if (role === 'AUDITOR' && storeRes.data.name !== '总部') {
-        return { code: 400, message: '审核岗只能关联总部' };
+      // 审核岗/采购岗只能关联总部
+      if (HQ_REQUIRED_ROLES.includes(role) && storeRes.data.name !== '总部') {
+        return { code: 400, message: `${ROLE_NAME_MAP[role]}只能关联总部` };
       }
 
       storeName = storeRes.data.name;

@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "类别管理", "usingComponents": {} }
+{
+  "navigationBarTitleText": "类别管理",
+  "navigationBarBackgroundColor": "#6366F1",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {}
+}

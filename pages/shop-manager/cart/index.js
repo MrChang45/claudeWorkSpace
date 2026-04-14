@@ -1,24 +1,26 @@
 ﻿/**
- * @fileOverview 采购清单/草稿管理页面
- * @description 支持购物车管理、草稿保存和提交
+ * @fileOverview 店长采购清单页面
+ * @description 购物车管理，草稿功能，图片本地缓存，销售价计算
  */
 
 const cloud = require('../../../libs/cloudcall');
+const imageCache = require('../../../utils/imageCache');
 
 Page({
   data: {
-    currentTab: 'cart',
     cartItems: [],
+    imageMap: {},
+    totalAmount: '0.00',
+    totalQuantity: 0,
     draftOrders: [],
-    cartCount: 0,
     draftCount: 0,
-    totalAmount: '0.00'
+    showDrafts: false,
+    resubmitOrderId: '' // 重新提报的原订单ID
   },
 
-  onLoad() {
-    // 检查是否有传入的草稿ID要编辑
-    if (this.options.draftId) {
-      this.editDraft(this.options.draftId);
+  onLoad(options) {
+    if (options.resubmit === '1' && options.orderId) {
+      this.setData({ resubmitOrderId: options.orderId });
     }
   },
 
@@ -28,24 +30,59 @@ Page({
   },
 
   /**
+   * 获取商品的有效价格（分）- 优先销售价，兜底采购价
+   */
+  getItemPrice(item) {
+    return item.retailPrice || item.price || item.purchasePrice || 0;
+  },
+
+  /**
    * 加载购物车
    */
   loadCart() {
     const cart = wx.getStorageSync('cart') || [];
-    const app = getApp();
-    const userRole = app.globalData.userInfo?.role || '';
+
+    const imageMap = {};
+    // 修复每个item的price字段，确保有有效值
+    const fixedCart = cart.map(item => {
+      const effectivePrice = this.getItemPrice(item);
+      // 确保 price 字段有值（分）
+      if (!item.price || item.price === 0) {
+        item.price = effectivePrice;
+      }
+      // 确保 retailPrice 字段有值
+      if (!item.retailPrice || item.retailPrice === 0) {
+        item.retailPrice = effectivePrice;
+      }
+
+      // 处理图片
+      const localImage = imageCache.getLocalImage(item._id);
+      if (localImage) {
+        imageMap[item._id] = localImage;
+      } else if (item.imageUrl) {
+        imageMap[item._id] = item.imageUrl;
+        imageCache.saveImageToLocal(item._id, item.imageUrl);
+      }
+
+      return item;
+    });
+
+    // 回写修复后的数据到storage
+    wx.setStorageSync('cart', fixedCart);
 
     let total = 0;
-    cart.forEach(item => {
-      // 店员角色使用零售价(price字段)，其他角色使用采购价(purchasePrice字段)，数据库价格单位是分，需要转换为元
-      const price = userRole === 'SHOP_ASSISTANT' ? (item.price || 0) : (item.purchasePrice || 0);
+    let totalQty = 0;
+    fixedCart.forEach(item => {
+      const price = this.getItemPrice(item);
       total += price * (item.quantity || 0);
+      totalQty += (item.quantity || 0);
     });
 
     this.setData({
-      cartItems: cart,
-      cartCount: cart.length,
-      totalAmount: (total / 100).toFixed(2)  // 分转元
+      cartItems: fixedCart,
+      imageMap,
+      totalAmount: (total / 100).toFixed(2),
+      totalQuantity: totalQty
     });
   },
 
@@ -54,11 +91,9 @@ Page({
    */
   loadDrafts() {
     const drafts = wx.getStorageSync('draftOrders') || [];
-    // 格式化时间
-    drafts.forEach(draft => {
-      draft.formattedTime = this.formatTime(draft.updatedAt);
+    drafts.forEach(d => {
+      d.formattedTime = this.formatTime(d.updatedAt || d.createdAt);
     });
-
     this.setData({
       draftOrders: drafts,
       draftCount: drafts.length
@@ -68,18 +103,27 @@ Page({
   /**
    * 格式化时间
    */
-  formatTime(timestamp) {
-    if (!timestamp) return '';
-    const date = new Date(timestamp);
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+  formatTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
   },
 
   /**
-   * Tab切换
+   * 展开/收起草稿
    */
-  onSwitchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
-    this.setData({ currentTab: tab });
+  onToggleDrafts() {
+    this.setData({ showDrafts: !this.data.showDrafts });
+  },
+
+  /**
+   * 图片加载失败
+   */
+  onImageError(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id) {
+      this.setData({ [`imageMap.${id}`]: '/images/default-product.png' });
+    }
   },
 
   /**
@@ -87,7 +131,7 @@ Page({
    */
   onDecrease(e) {
     const id = e.currentTarget.dataset.id;
-    this.updateCartQuantity(id, -1);
+    this.updateQuantity(id, -1);
   },
 
   /**
@@ -95,24 +139,40 @@ Page({
    */
   onIncrease(e) {
     const id = e.currentTarget.dataset.id;
-    this.updateCartQuantity(id, 1);
+    this.updateQuantity(id, 1);
   },
 
   /**
-   * 更新购物车数量
+   * 更新数量 - 直接修改data和storage，避免全量loadCart
    */
-  updateCartQuantity(productId, delta) {
+  updateQuantity(productId, delta) {
     let cart = wx.getStorageSync('cart') || [];
     const index = cart.findIndex(item => item._id === productId);
 
-    if (index >= 0) {
-      cart[index].quantity += delta;
-      if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-      }
-      wx.setStorageSync('cart', cart);
-      this.loadCart();
+    if (index < 0) return;
+
+    cart[index].quantity += delta;
+    if (cart[index].quantity <= 0) {
+      cart.splice(index, 1);
     }
+    wx.setStorageSync('cart', cart);
+
+    // 重新计算总价
+    let total = 0;
+    let totalQty = 0;
+    cart.forEach(item => {
+      const price = this.getItemPrice(item);
+      total += price * (item.quantity || 0);
+      totalQty += (item.quantity || 0);
+    });
+
+    this.setData({
+      cartItems: cart,
+      totalAmount: (total / 100).toFixed(2),
+      totalQuantity: totalQty
+    });
+
+    getApp().emitCartUpdate && getApp().emitCartUpdate();
   },
 
   /**
@@ -128,11 +188,8 @@ Page({
           let cart = wx.getStorageSync('cart') || [];
           cart = cart.filter(item => item._id !== id);
           wx.setStorageSync('cart', cart);
-
-          // 通知所有页面刷新购物车数量
-          getApp().emitCartUpdate();
-
           this.loadCart();
+          getApp().emitCartUpdate && getApp().emitCartUpdate();
         }
       }
     });
@@ -149,83 +206,88 @@ Page({
    * 保存为草稿
    */
   onSaveDraft() {
-    if (this.data.cartItems.length === 0) {
+    const cart = this.data.cartItems;
+    if (cart.length === 0) {
       wx.showToast({ title: '清单为空', icon: 'none' });
       return;
     }
 
-    const app = getApp();
-    const userRole = app.globalData.userInfo?.role || '';
     const drafts = wx.getStorageSync('draftOrders') || [];
-
-    // 店员角色使用零售价(price字段)，其他角色使用采购价(purchasePrice字段)
-    const totalAmount = this.data.cartItems.reduce((sum, item) => {
-      const price = userRole === 'SHOP_ASSISTANT' ? (item.price || 0) : (item.purchasePrice || 0);
-      return sum + price * (item.quantity || 0);
+    const totalAmount = cart.reduce((sum, item) => {
+      return sum + this.getItemPrice(item) * (item.quantity || 0);
     }, 0);
-    const totalQuantity = this.data.cartItems.reduce((sum, item) =>
-      sum + (item.quantity || 0), 0);
+    const totalQuantity = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
 
     const newDraft = {
       draftId: 'draft_' + Date.now(),
-      items: JSON.parse(JSON.stringify(this.data.cartItems)),
-      totalAmount: Number((totalAmount / 100).toFixed(2)),  // 分转元
+      items: JSON.parse(JSON.stringify(cart)),
+      totalAmount: Number((totalAmount / 100).toFixed(2)),
       totalQuantity,
+      resubmitOrderId: this.data.resubmitOrderId || undefined, // 保存重新提报订单ID
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
 
     drafts.unshift(newDraft);
     wx.setStorageSync('draftOrders', drafts);
-
-    // 清空当前购物车
     wx.removeStorageSync('cart');
-
-    // 通知所有页面刷新购物车数量
-    getApp().emitCartUpdate();
+    getApp().emitCartUpdate && getApp().emitCartUpdate();
 
     wx.showToast({ title: '已保存草稿', icon: 'success' });
+    this.setData({ showDrafts: true });
     this.loadCart();
     this.loadDrafts();
-
-    // 切换到草稿Tab（drafts 与 wxml 中的 data-tab 值一致）
-    this.setData({ currentTab: 'drafts' });
   },
 
   /**
-   * 编辑草稿
+   * 编辑草稿（加载到购物车继续编辑）
    */
   onEditDraft(e) {
     const draftId = e.currentTarget.dataset.id;
     const drafts = wx.getStorageSync('draftOrders') || [];
     const draft = drafts.find(d => d.draftId === draftId);
 
-    if (draft) {
-      // 将草稿中的商品加载到购物车
-      wx.setStorageSync('cart', draft.items);
-      // 删除该草稿
-      const newDrafts = drafts.filter(d => d.draftId !== draftId);
-      wx.setStorageSync('draftOrders', newDrafts);
+    if (!draft) return;
 
-      // 通知所有页面刷新购物车数量
-      getApp().emitCartUpdate();
+    wx.showModal({
+      title: '继续编辑',
+      content: '草稿商品将加载到采购清单，是否继续？',
+      success: (res) => {
+        if (res.confirm) {
+          // 如果购物车已有商品，合并
+          let cart = wx.getStorageSync('cart') || [];
+          for (const item of draft.items) {
+            // 修复草稿中的价格字段
+            if (!item.price || item.price === 0) {
+              item.price = item.retailPrice || item.purchasePrice || 0;
+            }
+            const exist = cart.find(c => c._id === item._id);
+            if (exist) {
+              exist.quantity += item.quantity;
+            } else {
+              cart.push(item);
+            }
+          }
 
-      wx.showToast({ title: '已加载到采购清单', icon: 'success' });
-      this.loadCart();
-      this.loadDrafts();
+          // 删除该草稿
+          const newDrafts = drafts.filter(d => d.draftId !== draftId);
+          wx.setStorageSync('draftOrders', newDrafts);
+          wx.setStorageSync('cart', cart);
+          getApp().emitCartUpdate && getApp().emitCartUpdate();
 
-      // 切换到购物车Tab
-      this.setData({ currentTab: 'cart' });
-
-      // 跳转到商品列表继续选购
-      wx.switchTab({ url: '/pages/shop-manager/product-list/index' });
-    }
+          wx.showToast({ title: '已加载到清单', icon: 'success' });
+          this.setData({ showDrafts: false });
+          this.loadCart();
+          this.loadDrafts();
+        }
+      }
+    });
   },
 
   /**
-   * 提交草稿
+   * 直接提交草稿
    */
-  async onSubmitDraft(e) {
+  onSubmitDraft(e) {
     const draftId = e.currentTarget.dataset.id;
     const drafts = wx.getStorageSync('draftOrders') || [];
     const draft = drafts.find(d => d.draftId === draftId);
@@ -234,11 +296,10 @@ Page({
 
     wx.showModal({
       title: '确认提交',
-      content: `提交后将创建采购单，共${draft.items.length}种商品，合计¥${draft.totalAmount}`,
+      content: `共${draft.items.length}种商品，合计¥${draft.totalAmount}`,
       success: async (res) => {
         if (res.confirm) {
           try {
-            // 准备提交数据
             const items = draft.items.map(item => ({
               product_id: item._id,
               quantity: item.quantity
@@ -246,18 +307,19 @@ Page({
 
             const result = await cloud.callFunction({
               name: 'purchase/createPurchaseOrder',
-              data: { items }
+              data: {
+                items,
+                resubmitOrderId: draft.resubmitOrderId || this.data.resubmitOrderId || undefined
+              }
             });
 
             if (result.code === 0) {
-              // 删除草稿
               const newDrafts = drafts.filter(d => d.draftId !== draftId);
               wx.setStorageSync('draftOrders', newDrafts);
 
-              wx.showToast({ title: '提交成功', icon: 'success' });
+              wx.showToast({ title: result.message || '提交成功', icon: 'success' });
               this.loadDrafts();
 
-              // 跳转到我的提报
               setTimeout(() => {
                 wx.switchTab({ url: '/pages/shop-manager/my-orders/index' });
               }, 1500);
@@ -296,19 +358,20 @@ Page({
   /**
    * 提交申请（当前购物车）
    */
-  async onSubmitOrder() {
-    if (this.data.cartItems.length === 0) {
+  onSubmitOrder() {
+    const cart = this.data.cartItems;
+    if (cart.length === 0) {
       wx.showToast({ title: '清单为空', icon: 'none' });
       return;
     }
 
     wx.showModal({
       title: '确认提交',
-      content: `共 ${this.data.cartItems.length} 种商品，合计 ¥${this.data.totalAmount}`,
+      content: `共 ${cart.length} 种商品，合计 ¥${this.data.totalAmount}`,
       success: async (res) => {
         if (res.confirm) {
           try {
-            const items = this.data.cartItems.map(item => ({
+            const items = cart.map(item => ({
               product_id: item._id,
               quantity: item.quantity
             }));
@@ -319,20 +382,13 @@ Page({
             });
 
             if (result.code === 0) {
-              // 清空购物车
               wx.removeStorageSync('cart');
-
-              // 通知所有页面刷新购物车数量
-              getApp().emitCartUpdate();
+              getApp().emitCartUpdate && getApp().emitCartUpdate();
 
               wx.showToast({ title: '提交成功', icon: 'success' });
-              this.loadCart();
 
-              // 跳转到我的提报并默认选中待审核
               setTimeout(() => {
-                wx.switchTab({
-                  url: '/pages/shop-manager/my-orders/index?status=PENDING_AUDIT'
-                });
+                wx.switchTab({ url: '/pages/shop-manager/my-orders/index' });
               }, 1500);
             } else {
               wx.showToast({ title: result.message || '提交失败', icon: 'none' });

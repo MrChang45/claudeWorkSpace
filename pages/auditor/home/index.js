@@ -12,6 +12,10 @@ Page({
     currentDate: '',
     currentMonthOffset: 0,
     displayMonth: '',
+    // 门店筛选
+    storeOptions: [],
+    selectedStoreId: '',
+    selectedStoreName: '全部',
     stats: {
       totalAmount: '0.00',
       totalCount: 0,
@@ -30,6 +34,7 @@ Page({
   onLoad() {
     this.initUserInfo();
     this.initDate();
+    this.loadStores();
   },
 
   onShow() {
@@ -76,6 +81,39 @@ Page({
     this.loadStats();
   },
 
+  /**
+   * 加载门店列表
+   */
+  async loadStores() {
+    try {
+      const res = await cloud.callFunctionQuiet({
+        name: 'store/getStoreList',
+        data: { pageSize: 100, status: 'ENABLED' }
+      });
+
+      if (res.code === 0 && res.data) {
+        const stores = [{ _id: '', name: '全部' }, ...(res.data.list || [])];
+        this.setData({ storeOptions: stores });
+      }
+    } catch (err) {
+      console.error('Load stores error:', err);
+    }
+  },
+
+  /**
+   * 门店筛选变化
+   */
+  onStoreChange(e) {
+    const index = e.detail.value;
+    const store = this.data.storeOptions[index];
+    this.setData({
+      selectedStoreId: store._id || '',
+      selectedStoreName: store.name
+    });
+    this.loadStats();
+    this.loadData();
+  },
+
   getMonthRange(monthOffset) {
     const now = new Date();
     let year = now.getFullYear();
@@ -102,7 +140,7 @@ Page({
       while (hasMore) {
         const res = await cloud.callFunctionQuiet({
           name: 'audit/getAuditOrdersWithStatus',
-          data: { status: '', page, pageSize, startDate, endDate }
+          data: { status: '', page, pageSize, startDate, endDate, storeId: this.data.selectedStoreId || undefined }
         });
 
         if (res.code === 0 && res.data) {
@@ -117,13 +155,18 @@ Page({
 
       if (allOrders.length > 0 || page === 2) {
         let totalAmount = 0;
+        let totalCount = 0;
         let pendingCount = 0;
         let approvedCount = 0;
         let rejectedCount = 0;
         let purchasingCount = 0;
 
         allOrders.forEach(order => {
-          totalAmount += parseFloat(order.report_amount || 0);
+          // 提报金额和订单数剔除驳回订单
+          if (order.status !== 'REJECTED') {
+            totalAmount += parseFloat(order.report_amount || 0);
+            totalCount++;
+          }
           switch (order.status) {
             case 'PENDING_AUDIT': pendingCount++; break;
             case 'APPROVED': approvedCount++; break;
@@ -157,7 +200,7 @@ Page({
     try {
       const res = await cloud.callFunctionQuiet({
         name: 'audit/getAuditOrdersWithStatus',
-        data: { status: 'PENDING_AUDIT', pageSize: 50 }
+        data: { status: 'PENDING_AUDIT', pageSize: 50, storeId: this.data.selectedStoreId || undefined }
       });
 
       if (res.code === 0 && res.data) {
@@ -227,4 +270,22 @@ Page({
         this.loadData();
         this.loadStats();
       } else {
-        wx.showToast({ title: res.message || '操作失败',
+        wx.showToast({ title: res.message || '操作失败', icon: 'none' });
+      }
+    } catch (err) {
+      console.error('Audit error:', err);
+      wx.showToast({ title: '操作失败', icon: 'none' });
+    }
+  },
+
+  onItemTap(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: '/pages/auditor/audit-detail/index?id=' + id });
+  },
+
+  goToAuditList() {
+    wx.switchTab({ url: '/pages/auditor/audit-list/index' });
+  },
+
+  stopPropagation() {}
+});

@@ -44,8 +44,8 @@ Page({
         name: 'report/getStorePurchaseStats',
         data: {
           storeId: this.data.storeId || undefined,
-          startDate: '',
-          endDate: ''
+          startDate: this.data.startDate || undefined,
+          endDate: this.data.endDate || undefined
         }
       });
 
@@ -84,7 +84,7 @@ Page({
             total_orders: summary.total_orders || 0,
             report_amount: ((summary.report_amount || 0)).toFixed(2),
             actual_amount: ((summary.actual_amount || 0)).toFixed(2),
-            difference: `${diff >= 0 ? '+' : ''}¥${(diff / 100).toFixed(2)}`,
+            difference: `${diff >= 0 ? '+' : ''}¥${diff.toFixed(2)}`,
             difference_rate: `${diffRate >= 0 ? '+' : ''}${diffRate}%`,
             diffClass: diff >= 0 ? 'success' : 'danger'
           },

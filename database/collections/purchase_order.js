@@ -12,7 +12,7 @@
  * - status: 订单状态流转
  *
  * 订单状态流转:
- * PENDING_AUDIT -> APPROVED -> PURCHASED -> DELIVERED
+ * PENDING_AUDIT -> APPROVED -> PURCHASING -> PENDING_DELIVERY -> DELIVERED
  *       |                                    |
  *       v                                    v
  *    REJECTED  (可重新提报) ------------------+
@@ -61,7 +61,7 @@ const purchaseOrderSchema = {
     // 订单状态
     status: {
       type: 'enum',
-      enumValues: ['PENDING_AUDIT', 'APPROVED', 'REJECTED', 'PURCHASED', 'DELIVERED'],
+      enumValues: ['PENDING_AUDIT', 'APPROVED', 'REJECTED', 'PURCHASING', 'PENDING_DELIVERY', 'DELIVERED'],
       default: 'PENDING_AUDIT',
       description: '订单状态'
     },
@@ -79,6 +79,27 @@ const purchaseOrderSchema = {
       type: 'number',
       default: 0,
       description: '实际执行金额，单位：分'
+    },
+
+    // 实际采购总价（单位：分）
+    purchaseCost: {
+      type: 'number',
+      default: 0,
+      description: '实际采购总价（采购成本），单位：分'
+    },
+
+    // 利润（单位：分）= actual_amount - purchase_cost
+    profit: {
+      type: 'number',
+      default: 0,
+      description: '利润 = 实际执行金额 - 实际采购成本，单位：分'
+    },
+
+    // 利润率（百分比）
+    profitRate: {
+      type: 'number',
+      default: 0,
+      description: '利润率 = profit / actual_amount * 100，百分比'
     },
 
     // 提报备注
@@ -150,16 +171,18 @@ purchaseOrderSchema.STATUS = {
   PENDING_AUDIT: 'PENDING_AUDIT',  // 待审核
   APPROVED: 'APPROVED',              // 已通过
   REJECTED: 'REJECTED',            // 已驳回
-  PURCHASED: 'PURCHASED',          // 已采购
+  PURCHASING: 'PURCHASING',        // 采购中
+  PENDING_DELIVERY: 'PENDING_DELIVERY', // 待到货
   DELIVERED: 'DELIVERED'           // 已到货
 };
 
 // 状态流转定义
 purchaseOrderSchema.STATUS_FLOW = {
   PENDING_AUDIT: ['APPROVED', 'REJECTED'],
-  APPROVED: ['PURCHASED'],
+  APPROVED: ['PURCHASING'],
   REJECTED: ['PENDING_AUDIT'], // 可重新提报
-  PURCHASED: ['DELIVERED'],
+  PURCHASING: ['PENDING_DELIVERY'],
+  PENDING_DELIVERY: ['DELIVERED'],
   DELIVERED: [] // 终态
 };
 

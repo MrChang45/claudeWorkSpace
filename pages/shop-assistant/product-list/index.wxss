@@ -22,15 +22,22 @@
   padding: 16rpx 24rpx;
   padding-top: calc(env(safe-area-inset-top) + 16rpx);
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .search-bar {
+  flex: 1;
   display: flex;
   align-items: center;
   background: #F5F5F5;
   border-radius: 40rpx;
   padding: 0 20rpx;
   height: 80rpx;
+  width: 100%;
 }
 
 .search-icon {
@@ -50,6 +57,7 @@
 }
 
 .search-btn {
+  flex-shrink: 0;
   padding: 12rpx 28rpx;
   background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
   color: #FFFFFF;
@@ -67,7 +75,7 @@
 .category-sidebar {
   position: fixed;
   left: 0;
-  top: calc(env(safe-area-inset-top) + 112rpx);
+  top: calc(env(safe-area-inset-top) + 112rpx + 120rpx);
   /* bottom 由内联style动态设置 */
   width: 180rpx;
   background: #FFFFFF;
@@ -124,7 +132,7 @@
 .product-area {
   position: fixed;
   left: 180rpx;
-  top: calc(env(safe-area-inset-top) + 112rpx);
+  top: calc(env(safe-area-inset-top) + 112rpx + 120rpx);
   right: 0;
   /* bottom 由内联style动态设置 */
   background: #FFFFFF;
@@ -350,4 +358,52 @@
 /* ==================== 底部安全区 ==================== */
 .safe-bottom {
   height: 140rpx;
+}
+
+/* ==================== 新增商品横幅（固定在搜索栏下方） ==================== */
+.add-product-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 112rpx);
+  left: 0;
+  right: 0;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #FFFFFF;
+}
+
+.banner-icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  background: #0D9488;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+}
+
+.banner-icon {
+  font-size: 40rpx;
+  color: #FFFFFF;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.banner-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.banner-sub {
+  font-size: 24rpx;
+  color: #9CA3AF;
 }

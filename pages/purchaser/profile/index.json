@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "我的",
-  "navigationBarBackgroundColor": "#1A1A2E",
+  "navigationBarBackgroundColor": "#1D4ED8",
   "navigationBarTextStyle": "white",
   "enablePullDownRefresh": false,
   "usingComponents": {

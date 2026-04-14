@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "权限配置", "usingComponents": {} }
+{
+  "navigationBarTitleText": "权限配置",
+  "navigationBarBackgroundColor": "#6366F1",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {}
+}

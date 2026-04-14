@@ -1,89 +1,98 @@
 <view class="container">
-  <!-- 页面标题 -->
-  <view class="page-header">
-    <view class="header-title">修改密码</view>
-    <view class="header-subtitle">定期更换密码，保障账号安全</view>
+  <!-- 顶部装饰 -->
+  <view class="header-area">
+    <view class="header-icon-wrap">
+      <text class="header-icon">🔐</text>
+    </view>
+    <text class="header-title">修改密码</text>
+    <text class="header-desc">定期更换密码，保障账号安全</text>
   </view>
 
-  <!-- 表单 -->
-  <view class="form-section">
-    <view class="form-card">
-      <!-- 旧密码 -->
-      <view class="form-item">
-        <view class="form-label">
-          <text class="label-text">旧密码</text>
-        </view>
-        <view class="form-control">
-          <input
-            class="form-input"
-            type="{{showPassword ? 'text' : 'password'}}"
-            placeholder="请输入旧密码"
-            placeholder-class="placeholder"
-            value="{{oldPassword}}"
-            bindinput="onOldPasswordInput"
-            maxlength="20"
-          />
-          <view class="password-toggle" bindtap="onTogglePassword">
-            <text>{{showPassword ? '🙈' : '👁️'}}</text>
-          </view>
-        </view>
+  <!-- 表单区域 -->
+  <view class="form-card">
+    <!-- 旧密码 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">🔑</text>
+        <text class="label-text">旧密码</text>
       </view>
-
-      <!-- 新密码 -->
-      <view class="form-item">
-        <view class="form-label">
-          <text class="label-text">新密码</text>
-        </view>
-        <view class="form-control">
-          <input
-            class="form-input"
-            type="{{showPassword ? 'text' : 'password'}}"
-            placeholder="请输入新密码"
-            placeholder-class="placeholder"
-            value="{{newPassword}}"
-            bindinput="onNewPasswordInput"
-            maxlength="20"
-          />
-        </view>
-      </view>
-
-      <!-- 确认新密码 -->
-      <view class="form-item">
-        <view class="form-label">
-          <text class="label-text">确认密码</text>
-        </view>
-        <view class="form-control">
-          <input
-            class="form-input"
-            type="{{showPassword ? 'text' : 'password'}}"
-            placeholder="请再次输入新密码"
-            placeholder-class="placeholder"
-            value="{{confirmPassword}}"
-            bindinput="onConfirmPasswordInput"
-            maxlength="20"
-          />
-        </view>
+      <view class="form-control">
+        <input
+          class="form-input"
+          type="{{showPassword ? 'text' : 'password'}}"
+          placeholder="请输入旧密码"
+          placeholder-class="placeholder"
+          value="{{oldPassword}}"
+          bindinput="onOldPasswordInput"
+          maxlength="20"
+        />
       </view>
     </view>
 
-    <!-- 密码提示 -->
-    <view class="tip-card">
-      <text class="tip-icon">ℹ️</text>
-      <text class="tip-text">密码为6-20位字母数字组合</text>
+    <view class="form-divider"></view>
+
+    <!-- 新密码 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">🆕</text>
+        <text class="label-text">新密码</text>
+      </view>
+      <view class="form-control">
+        <input
+          class="form-input"
+          type="{{showPassword ? 'text' : 'password'}}"
+          placeholder="6-20位字母数字组合"
+          placeholder-class="placeholder"
+          value="{{newPassword}}"
+          bindinput="onNewPasswordInput"
+          maxlength="20"
+        />
+      </view>
     </view>
+
+    <view class="form-divider"></view>
+
+    <!-- 确认新密码 -->
+    <view class="form-item">
+      <view class="form-label">
+        <text class="label-icon">✅</text>
+        <text class="label-text">确认密码</text>
+      </view>
+      <view class="form-control">
+        <input
+          class="form-input"
+          type="{{showPassword ? 'text' : 'password'}}"
+          placeholder="请再次输入新密码"
+          placeholder-class="placeholder"
+          value="{{confirmPassword}}"
+          bindinput="onConfirmPasswordInput"
+          maxlength="20"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 密码可见性切换 -->
+  <view class="toggle-row" bindtap="onTogglePassword">
+    <view class="toggle-check {{showPassword ? 'checked' : ''}}">
+      <text wx:if="{{showPassword}}">✓</text>
+    </view>
+    <text class="toggle-text">显示密码</text>
   </view>
 
   <!-- 提交按钮 -->
   <view class="submit-section">
-    <button
-      class="btn-submit {{loading ? 'btn-disabled' : ''}}"
-      bindtap="onSubmit"
-      disabled="{{loading}}"
-    >
+    <view class="btn-submit {{canSubmit ? '' : 'btn-disabled'}}" bindtap="onSubmit">
       <text class="btn-text">{{loading ? '提交中...' : '确认修改'}}</text>
-    </button>
+    </view>
   </view>
 
-  <!-- 底部占位 -->
-  <view class="bottom-placeholder"></view>
+  <!-- 安全提示 -->
+  <view class="tip-section">
+    <text class="tip-icon">💡</text>
+    <view class="tip-content">
+      <text class="tip-title">安全提示</text>
+      <text class="tip-desc">密码为6-20位字母数字组合，建议定期更换</text>
+    </view>
+  </view>
 </view>

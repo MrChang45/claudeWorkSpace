@@ -14,6 +14,7 @@ Component({
     selected: 0,
     role: '',
     currentTabs: [],
+    cartCount: 0,
     // 角色主题色映射
     roleThemeMap: {
       'SUPER_ADMIN': '#6366F1',
@@ -38,18 +39,20 @@ Component({
       ],
       'SHOP_MANAGER': [
         { pagePath: '/pages/shop-manager/home/index', text: '首页', icon: '🏠' },
-        { pagePath: '/pages/shop-manager/report/index', text: '报表', icon: '📊' },
+        { pagePath: '/pages/shop-manager/product-list/index', text: '采购', icon: '🛒' },
+        { pagePath: '/pages/shop-manager/my-orders/index', text: '门店提报', icon: '📝' },
         { pagePath: '/pages/shop-manager/profile/index', text: '我的', icon: '👤' }
       ],
       'AUDITOR': [
         { pagePath: '/pages/auditor/home/index', text: '首页', icon: '🏠' },
-        { pagePath: '/pages/auditor/audit-list/index', text: '待审核', icon: '📋' },
-        { pagePath: '/pages/auditor/history/index', text: '历史', icon: '📜' },
+        { pagePath: '/pages/auditor/audit-list/index', text: '审核', icon: '📋' },
         { pagePath: '/pages/auditor/profile/index', text: '我的', icon: '👤' }
       ],
       'PURCHASER': [
-        { pagePath: '/pages/purchaser/orders/index', text: '全部订单', icon: '📦' },
-        { pagePath: '/pages/purchaser/product-list/index', text: '商品管理', icon: '🛒' },
+        { pagePath: '/pages/purchaser/home/index', text: '首页', icon: '🏠' },
+        { pagePath: '/pages/purchaser/cart/index', text: '采购清单', icon: '🛒', showBadge: true },
+        { pagePath: '/pages/purchaser/orders/index', text: '全部订单', icon: '📋' },
+        { pagePath: '/pages/purchaser/product-list/index', text: '商品管理', icon: '📦' },
         { pagePath: '/pages/purchaser/profile/index', text: '我的', icon: '👤' }
       ],
       'BOSS': [
@@ -92,58 +95,30 @@ Component({
         '/pages/shop-assistant/home/index',
         '/pages/shop-assistant/product-list/index',
         '/pages/shop-assistant/my-orders/index',
-        '/pages/shop-assistant/profile/index',
+        '/pages/shop-manager/home/index',
+        '/pages/shop-manager/my-orders/index',
         '/pages/auditor/home/index',
         '/pages/auditor/audit-list/index',
-        '/pages/auditor/history/index',
-        '/pages/auditor/profile/index',
-        '/pages/purchaser/orders/index'
-      ];
-
-      // 非tabBar页面需用reLaunch
-      const reLaunchPages = [
-        '/pages/super-admin/user-management/index',
-        '/pages/super-admin/profile/index',
-        '/pages/super-admin/store-management/index',
-        '/pages/super-admin/category-management/index',
-        '/pages/super-admin/permission-config/index',
-        '/pages/super-admin/system-config/index',
-        '/pages/super-admin/user-create/index',
-        '/pages/super-admin/user-audit/index',
-        '/pages/shop-assistant/cart/index',
-        '/pages/shop-assistant/product-detail/index',
-        '/pages/shop-assistant/order-detail/index',
-        '/pages/shop-manager/home/index',
-        '/pages/shop-manager/product-list/index',
-        '/pages/shop-manager/product-detail/index',
-        '/pages/shop-manager/cart/index',
-        '/pages/shop-manager/my-orders/index',
-        '/pages/shop-manager/order-detail/index',
-        '/pages/shop-manager/report/index',
-        '/pages/shop-manager/store-report/index',
-        '/pages/shop-manager/profile/index',
-        '/pages/auditor/audit-detail/index',
-        '/pages/purchaser/product-list/index',
-        '/pages/purchaser/product-detail/index',
-        '/pages/purchaser/import-products/index',
-        '/pages/purchaser/profile/index',
-        '/pages/purchaser/purchase-execute/index',
-        '/pages/boss/home/index',
-        '/pages/boss/report/index',
-        '/pages/boss/approval/index',
-        '/pages/boss/store-detail/index',
-        '/pages/boss/dashboard/index',
-        '/pages/boss/profile/index',
-        '/pages/login/login/login'
+        '/pages/purchaser/home/index',
+        '/pages/boss/home/index'
       ];
 
       if (tabBarPages.includes(pagePath)) {
+        // tabBar页面：直接switchTab
         wx.switchTab({ url: pagePath });
-      } else if (reLaunchPages.includes(pagePath)) {
-        wx.reLaunch({ url: pagePath });
       } else {
-        // 其他非tabBar页面也使用reLaunch
-        wx.reLaunch({ url: pagePath });
+        // 非tabBar页面：智能导航避免导航栏出现首页按钮
+        const pages = getCurrentPages();
+        const currentPage = pages[pages.length - 1];
+        const currentRoute = currentPage ? '/' + currentPage.route : '';
+
+        if (tabBarPages.includes(currentRoute)) {
+          // 当前在tabBar页面上，用navigateTo（不会出现首页按钮）
+          wx.navigateTo({ url: pagePath });
+        } else {
+          // 当前已在非tabBar子页面上，用redirectTo替换当前页面（保持栈深度2，避免首页按钮）
+          wx.redirectTo({ url: pagePath });
+        }
       }
     },
 
@@ -157,9 +132,15 @@ Component({
         const path = '/' + currentPage.route;
         const list = this.getList();
         const index = list.findIndex(item => item.pagePath === path);
+        // 如果当前页面在列表中则更新，否则保持当前值避免状态不一致
         if (index !== -1) {
           this.setData({ selected: index });
         }
+      }
+      // 确保 currentTabs 不为空，否则 tabbar 会消失
+      const tabs = this.getList();
+      if (tabs && tabs.length > 0 && this.data.currentTabs.length === 0) {
+        this.initTabs();
       }
     },
 
@@ -170,6 +151,22 @@ Component({
       const tabs = this.getList();
       const themeColor = this.data.roleThemeMap[this.data.role] || '#0D9488';
       this.setData({ currentTabs: tabs, themeColor });
+    },
+
+    /**
+     * 计算购物车商品数量
+     */
+    updateCartCount() {
+      try {
+        const cart = wx.getStorageSync('cart') || [];
+        let count = 0;
+        cart.forEach(item => {
+          count += (item.quantity || 0);
+        });
+        this.setData({ cartCount: count });
+      } catch (e) {
+        console.error('计算购物车数量失败:', e);
+      }
     }
   },
 
@@ -180,6 +177,14 @@ Component({
       this.setData({ role: userInfo.role || '' });
       this.initTabs();
       this.updateSelected();
+      this.updateCartCount();
+
+      // 注册购物车更新监听
+      if (app.onCartUpdate) {
+        app.onCartUpdate(() => {
+          this.updateCartCount();
+        });
+      }
     }
   },
 
@@ -192,8 +197,12 @@ Component({
       if (newRole !== this.data.role) {
         this.setData({ role: newRole });
         this.initTabs();
+      } else if (this.data.currentTabs.length === 0) {
+        // currentTabs 为空时强制重新初始化，避免 tabbar 消失
+        this.initTabs();
       }
       this.updateSelected();
+      this.updateCartCount();
     }
   }
 });

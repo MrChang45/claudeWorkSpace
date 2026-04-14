@@ -1,32 +1,33 @@
 ﻿/**
- * @fileOverview 我的提报页面
- * @description 展示当前用户的采购订单列表（已提交和草稿）
+ * @fileOverview 店长我的提报页面
+ * @description 提报列表，支持月份切换、状态筛选、草稿管理
  */
 
 const cloud = require('../../../libs/cloudcall');
 
 Page({
   data: {
-    mainTab: 'submitted', // 'submitted' | 'draft'
+    currentMonthOffset: 0,
+    displayMonth: '',
+    selectedStatus: '',
     orders: [],
     draftOrders: [],
-    selectedStatus: '',
-    page: 1,
-    pageSize: 10,
-    total: 0,
-    submittedCount: 0,
     draftCount: 0,
-    // 各状态数量统计
-    statusCount: {
-      PENDING_AUDIT: 0,   // 待审核
-      APPROVED: 0,        // 已通过
-      REJECTED: 0,        // 已驳回
-      PURCHASING: 0,      // 采购中
-      PENDING_DELIVERY: 0, // 待到货
-      DELIVERED: 0       // 已到货
-    },
+    showDrafts: false,
+    page: 1,
+    pageSize: 20,
     hasMore: false,
     loading: false,
+    isRefreshing: false,
+    stats: {
+      monthAmount: '0.00',
+      orderCount: 0,
+      pendingCount: 0,
+      approvedCount: 0,
+      rejectedCount: 0,
+      purchasingCount: 0,
+      deliveredCount: 0
+    },
     statusText: {
       PENDING_AUDIT: '待审核',
       APPROVED: '待采购',
@@ -37,95 +38,166 @@ Page({
     }
   },
 
-  onLoad(options) {
-    // 如果有传入筛选状态，默认选中该状态
-    if (options && options.status) {
-      this.setData({ selectedStatus: options.status });
-    }
-    this.loadOrders(true);
-    this.loadStats();
-    this.loadDrafts();
-  },
-
-  /**
-   * 设置筛选状态（由其他页面调用）
-   */
-  setStatus(status) {
-    this.setData({
-      selectedStatus: status,
-      mainTab: 'submitted',
-      page: 1,
-      orders: []
-    });
-    this.loadOrders(true);
-  },
-
-  onPullDownRefresh() {
-    if (this.data.mainTab === 'submitted') {
-      this.setData({ page: 1, orders: [] });
-      this.loadOrders(true).finally(() => {
-        wx.stopPullDownRefresh();
-      });
-      this.loadStats();
-    } else {
-      this.loadDrafts();
-      wx.stopPullDownRefresh();
-    }
+  onLoad() {
+    this.initMonth();
   },
 
   onShow() {
-    // 每次显示页面时刷新数据
+    // 检查首页传来的筛选状态
+    const app = getApp();
+    const filterStatus = app.globalData.myOrdersFilterStatus;
+    if (filterStatus) {
+      app.globalData.myOrdersFilterStatus = null;
+      this.setData({ selectedStatus: filterStatus });
+    }
+
+    this.loadAll();
     this.loadDrafts();
   },
 
   /**
-   * 主Tab切换
+   * 初始化月份显示
    */
-  onMainTabChange(e) {
-    const tab = e.currentTarget.dataset.tab;
-    this.setData({ mainTab: tab });
+  initMonth() {
+    const { displayMonth } = this.getMonthRange(0);
+    this.setData({ displayMonth });
   },
 
   /**
-   * 加载草稿列表
+   * 获取指定月份的日期范围
    */
-  loadDrafts() {
-    const drafts = wx.getStorageSync('draftOrders') || [];
-    drafts.forEach(draft => {
-      draft.formattedTime = this.formatTime(draft.updatedAt);
-    });
-    this.setData({
-      draftOrders: drafts,
-      draftCount: drafts.length
-    });
+  getMonthRange(monthOffset) {
+    const now = new Date();
+    let year = now.getFullYear();
+    let month = now.getMonth() + 1 - monthOffset;
+
+    if (month <= 0) {
+      year -= 1;
+      month += 12;
+    }
+
+    const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+    const lastDay = new Date(year, month, 0).getDate();
+    const endDate = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    const displayMonth = `${year}年${month}月`;
+
+    return { startDate, endDate, displayMonth };
   },
 
   /**
-   * 格式化时间
+   * 切换月份
    */
-  formatTime(timestamp) {
-    if (!timestamp) return '';
-    const date = new Date(timestamp);
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+  onSwitchMonth(e) {
+    const offset = parseInt(e.currentTarget.dataset.offset);
+    if (offset === this.data.currentMonthOffset) return;
+    this.setData({ currentMonthOffset: offset });
+    this.loadAll();
+  },
+
+  /**
+   * 加载所有数据
+   */
+  loadAll() {
+    const { startDate, endDate, displayMonth } = this.getMonthRange(this.data.currentMonthOffset);
+    this.setData({ displayMonth });
+
+    this.loadStats(startDate, endDate);
+    this.setData({ page: 1, orders: [], hasMore: false });
+    this.loadOrders(true, startDate, endDate);
+  },
+
+  /**
+   * 下拉刷新
+   */
+  onRefresh() {
+    this.setData({ isRefreshing: true });
+    this.loadAll();
+    this.loadDrafts();
+    setTimeout(() => {
+      this.setData({ isRefreshing: false });
+    }, 500);
+  },
+
+  /**
+   * 加载统计数据
+   */
+  async loadStats(startDate, endDate) {
+    try {
+      const res = await cloud.callFunctionQuiet({
+        name: 'purchase/getMyPurchaseOrders',
+        data: {
+          pageSize: 500,
+          startDate: startDate,
+          endDate: endDate
+        }
+      });
+
+      if (res.code === 0 && res.data) {
+        const orders = res.data.list || [];
+
+        let monthAmount = 0;
+        let pendingCount = 0;
+        let approvedCount = 0;
+        let rejectedCount = 0;
+        let purchasingCount = 0;
+        let deliveredCount = 0;
+
+        orders.forEach(order => {
+          if (order.status !== 'REJECTED') {
+            monthAmount += parseFloat(order.report_amount || 0);
+          }
+          switch (order.status) {
+            case 'PENDING_AUDIT': pendingCount++; break;
+            case 'APPROVED': approvedCount++; break;
+            case 'PURCHASING': purchasingCount++; break;
+            case 'PENDING_DELIVERY': deliveredCount++; break;
+            case 'DELIVERED': deliveredCount++; break;
+            case 'REJECTED': rejectedCount++; break;
+          }
+        });
+
+        this.setData({
+          stats: {
+            monthAmount: monthAmount.toFixed(2),
+            orderCount: orders.length,
+            pendingCount,
+            approvedCount,
+            rejectedCount,
+            purchasingCount,
+            deliveredCount
+          }
+        });
+      }
+    } catch (err) {
+      console.error('Load stats error:', err);
+    }
   },
 
   /**
    * 加载订单列表
    */
-  async loadOrders(reset = false) {
+  async loadOrders(reset = false, startDate, endDate) {
     if (this.data.loading) return;
 
     const page = reset ? 1 : this.data.page;
     this.setData({ loading: true });
 
     try {
+      const data = {
+        page: page,
+        pageSize: this.data.pageSize,
+        status: this.data.selectedStatus || undefined
+      };
+
+      // 传入日期范围
+      if (startDate && endDate) {
+        data.startDate = startDate;
+        data.endDate = endDate;
+      }
+
       const res = await cloud.callFunctionQuiet({
         name: 'purchase/getMyPurchaseOrders',
-        data: {
-          page: page,
-          pageSize: this.data.pageSize,
-          status: this.data.selectedStatus
-        }
+        data
       });
 
       if (res.code === 0) {
@@ -134,15 +206,8 @@ Page({
 
         this.setData({
           orders,
-          total: res.data.total,
-          submittedCount: res.data.total,
           page: page + 1,
           hasMore: orders.length < res.data.total
-        });
-      } else if (res.code !== 401) {
-        wx.showToast({
-          title: res.message || '加载失败',
-          icon: 'none'
         });
       }
     } catch (err) {
@@ -153,35 +218,7 @@ Page({
   },
 
   /**
-   * 加载统计数据（所有状态数量）
-   */
-  async loadStats() {
-    try {
-      const statuses = ['PENDING_AUDIT', 'APPROVED', 'REJECTED', 'PURCHASING', 'PENDING_DELIVERY', 'DELIVERED'];
-      const statusCount = {};
-
-      // 并行获取所有状态的数量
-      const promises = statuses.map(status =>
-        cloud.callFunctionQuiet({
-          name: 'purchase/getMyPurchaseOrders',
-          data: { pageSize: 1, status: status }
-        }).then(res => {
-          statusCount[status] = res.code === 0 ? (res.data.total || 0) : 0;
-        }).catch(() => {
-          statusCount[status] = 0;
-        })
-      );
-
-      await Promise.all(promises);
-
-      this.setData({ statusCount });
-    } catch (err) {
-      console.error('Load stats error:', err);
-    }
-  },
-
-  /**
-   * 格式化订单数据
+   * 格式化订单
    */
   formatOrder(order) {
     if (order.created_at) {
@@ -213,17 +250,9 @@ Page({
       orders: [],
       hasMore: false
     });
-    this.loadOrders(true);
-  },
 
-  /**
-   * 订单点击 - 跳转到详情
-   */
-  onOrderTap(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.navigateTo({
-      url: `/pages/shop-manager/order-detail/index?id=${id}`
-    });
+    const { startDate, endDate } = this.getMonthRange(this.data.currentMonthOffset);
+    this.loadOrders(true, startDate, endDate);
   },
 
   /**
@@ -231,8 +260,36 @@ Page({
    */
   onLoadMore() {
     if (this.data.hasMore && !this.data.loading) {
-      this.loadOrders(false);
+      const { startDate, endDate } = this.getMonthRange(this.data.currentMonthOffset);
+      this.loadOrders(false, startDate, endDate);
     }
+  },
+
+  /**
+   * 展开/收起草稿
+   */
+  onToggleDrafts() {
+    this.setData({ showDrafts: !this.data.showDrafts });
+  },
+
+  /**
+   * 加载草稿列表
+   */
+  loadDrafts() {
+    const drafts = wx.getStorageSync('draftOrders') || [];
+    drafts.forEach(d => {
+      d.formattedTime = this.formatTime(d.updatedAt || d.createdAt);
+    });
+    this.setData({
+      draftOrders: drafts,
+      draftCount: drafts.length
+    });
+  },
+
+  formatTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
   },
 
   /**
@@ -242,31 +299,48 @@ Page({
     const draftId = e.currentTarget.dataset.id;
     const drafts = wx.getStorageSync('draftOrders') || [];
     const draft = drafts.find(d => d.draftId === draftId);
+    if (!draft) return;
 
-    if (draft) {
-      wx.setStorageSync('cart', draft.items);
-      const newDrafts = drafts.filter(d => d.draftId !== draftId);
-      wx.setStorageSync('draftOrders', newDrafts);
+    wx.showModal({
+      title: '继续编辑',
+      content: '草稿商品将加载到采购清单，是否继续？',
+      success: (res) => {
+        if (res.confirm) {
+          let cart = wx.getStorageSync('cart') || [];
+          for (const item of draft.items) {
+            const exist = cart.find(c => c._id === item._id);
+            if (exist) {
+              exist.quantity += item.quantity;
+            } else {
+              cart.push(item);
+            }
+          }
 
-      wx.showToast({ title: '已加载到采购清单', icon: 'success' });
-      this.loadDrafts();
-      wx.switchTab({ url: '/pages/shop-manager/product-list/index' });
-    }
+          const newDrafts = drafts.filter(d => d.draftId !== draftId);
+          wx.setStorageSync('draftOrders', newDrafts);
+          wx.setStorageSync('cart', cart);
+          getApp().emitCartUpdate && getApp().emitCartUpdate();
+
+          wx.showToast({ title: '已加载到清单', icon: 'success' });
+          this.loadDrafts();
+          this.setData({ showDrafts: false });
+        }
+      }
+    });
   },
 
   /**
    * 提交草稿
    */
-  async onSubmitDraft(e) {
+  onSubmitDraft(e) {
     const draftId = e.currentTarget.dataset.id;
     const drafts = wx.getStorageSync('draftOrders') || [];
     const draft = drafts.find(d => d.draftId === draftId);
-
     if (!draft) return;
 
     wx.showModal({
       title: '确认提交',
-      content: `提交后将创建采购单，共${draft.items.length}种商品，合计¥${draft.totalAmount}`,
+      content: `共${draft.items.length}种商品，合计¥${draft.totalAmount}`,
       success: async (res) => {
         if (res.confirm) {
           try {
@@ -286,7 +360,7 @@ Page({
 
               wx.showToast({ title: '提交成功', icon: 'success' });
               this.loadDrafts();
-              this.loadOrders(true);
+              this.loadAll();
             } else {
               wx.showToast({ title: result.message || '提交失败', icon: 'none' });
             }
@@ -320,11 +394,12 @@ Page({
   },
 
   /**
-   * 创建新订单入口
+   * 订单点击
    */
-  onCreateOrder() {
-    wx.switchTab({
-      url: '/pages/shop-manager/product-list/index'
+  onOrderTap(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({
+      url: `/pages/shop-manager/order-detail/index?id=${id}`
     });
   }
 });

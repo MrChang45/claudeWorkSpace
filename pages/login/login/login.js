@@ -9,8 +9,7 @@ Page({
   data: {
     phone: '',
     password: '',
-    loading: false,
-    showPassword: false
+    loading: false
   },
 
   onLoad(options) {
@@ -24,7 +23,7 @@ Page({
     const isLoggedIn = app.checkLoginStatus();
 
     if (isLoggedIn) {
-      wx.switchTab({ url: '/pages/index/index' });
+      wx.reLaunch({ url: '/pages/super-admin/home/index' });
       return;
     }
 
@@ -45,13 +44,6 @@ Page({
    */
   onPasswordInput(e) {
     this.setData({ password: e.detail.value });
-  },
-
-  /**
-   * 切换密码显示
-   */
-  onTogglePassword() {
-    this.setData({ showPassword: !this.data.showPassword });
   },
 
   /**
@@ -82,9 +74,13 @@ Page({
       if (res.code === 0) {
         const app = getApp();
         app.onLoginSuccess(res.data, phone);
+      } else {
+        // 账号密码错误等，只给提示不刷新页面
+        wx.showToast({ title: res.message || '账号或密码错误', icon: 'none', duration: 2000 });
       }
     } catch (err) {
       console.error('Login error:', err);
+      wx.showToast({ title: '网络异常，请重试', icon: 'none', duration: 2000 });
     } finally {
       this.setData({ loading: false });
     }

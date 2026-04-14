@@ -1,7 +1,8 @@
 {
-  "navigationBarTitleText": "首页",
+  "navigationBarTitleText": "管理后台",
+  "navigationBarBackgroundColor": "#6366F1",
+  "navigationBarTextStyle": "white",
   "usingComponents": {
-    "sync-dialog": "/components/sync-dialog/index",
     "custom-tabbar": "/components/custom-tabbar/index"
   }
 }

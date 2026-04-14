@@ -3,6 +3,6 @@
     "custom-tabbar": "/components/custom-tabbar/index"
   },
   "navigationBarTitleText": "采购数据",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarBackgroundColor": "#5B21B6",
   "navigationBarTextStyle": "white"
 }

@@ -78,6 +78,9 @@ Page({
       if (res.code === 0) {
         const orders = res.data.list || [];
 
+        // 获取已查看的驳回订单ID列表
+        const viewedRejectedOrders = wx.getStorageSync('viewedRejectedOrders') || [];
+
         let monthAmount = 0;
         let monthCount = orders.length;
         let monthPending = 0;
@@ -91,7 +94,12 @@ Page({
           switch (order.status) {
             case 'PENDING_AUDIT': monthPending++; break;
             case 'APPROVED': monthApproved++; break;
-            case 'REJECTED': monthRejected++; break;
+            case 'REJECTED':
+              // 过滤已查看的驳回订单
+              if (!viewedRejectedOrders.includes(order._id)) {
+                monthRejected++;
+              }
+              break;
           }
         });
 
@@ -181,6 +189,13 @@ Page({
    */
   goToProductList() {
     wx.switchTab({ url: '/pages/shop-assistant/product-list/index' });
+  },
+
+  /**
+   * 商品录入 - 跳转我的商品页面
+   */
+  onProductSubmit() {
+    wx.navigateTo({ url: '/pages/common/my-products/index' });
   },
 
   /**

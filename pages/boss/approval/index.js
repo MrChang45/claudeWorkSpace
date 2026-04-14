@@ -1,26 +1,55 @@
 ﻿/**
  * @fileOverview 老板审批页面
- * @description 老板审核采购订单
+ * @description 待审批 + 审批记录双Tab，紫色主题
  */
 
 const cloud = require('../../../libs/cloudcall');
 
 Page({
   data: {
+    activeTab: 'pending', // pending=待审批, history=审批记录
     storeOptions: [],
     selectedStoreId: '',
     selectedStoreName: '全部门店',
+
+    // 待审批
     pendingList: [],
-    loading: false
+    pendingLoading: false,
+
+    // 审批记录
+    historyList: [],
+    historyLoading: false,
+    historyPage: 1,
+    historyHasMore: true,
+
+    // 统计
+    pendingCount: 0,
+    approvedCount: 0,
+    rejectedCount: 0
   },
 
   onLoad() {
     this.loadStores();
-    this.loadPendingOrders();
   },
 
   onShow() {
     this.loadPendingOrders();
+    if (this.data.activeTab === 'history') {
+      this.resetAndLoadHistory();
+    }
+    this.loadAuditStats();
+  },
+
+  /**
+   * 切换Tab
+   */
+  onTabChange(e) {
+    const tab = e.currentTarget.dataset.tab;
+    if (tab === this.data.activeTab) return;
+    this.setData({ activeTab: tab });
+    if (tab === 'history' && this.data.historyList.length === 0) {
+      this.resetAndLoadHistory();
+    }
   },
 
   /**
@@ -32,7 +61,6 @@ Page({
         name: 'store/getStoreList',
         data: { pageSize: 100, status: 'ENABLED' }
       });
-
       if (res.code === 0 && res.data) {
         const stores = [{ _id: '', name: '全部门店' }, ...res.data.list];
         this.setData({ storeOptions: stores });
@@ -43,11 +71,45 @@ Page({
   },
 
   /**
+   * 加载审批统计
+   */
+  async loadAuditStats() {
+    try {
+      const [pendingRes, historyRes] = await Promise.all([
+        cloud.callFunctionQuiet({
+          name: 'audit/getPendingAuditOrders',
+          data: { pageSize: 1 }
+        }),
+        cloud.callFunctionQuiet({
+          name: 'audit/getAuditHistory',
+          data: { limit: 200 }
+        })
+      ]);
+
+      let pendingCount = 0;
+      if (pendingRes.code === 0 && pendingRes.data) {
+        pendingCount = pendingRes.data.total || 0;
+      }
+
+      let approvedCount = 0;
+      let rejectedCount = 0;
+      if (historyRes.code === 0 && historyRes.data) {
+        const logs = historyRes.data || [];
+        approvedCount = logs.filter(l => l.action === 'APPROVE').length;
+        rejectedCount = logs.filter(l => l.action === 'REJECT').length;
+      }
+
+      this.setData({ pendingCount, approvedCount, rejectedCount });
+    } catch (err) {
+      console.error('Load audit stats error:', err);
+    }
+  },
+
+  /**
    * 加载待审核订单
    */
   async loadPendingOrders() {
-    this.setData({ loading: true });
-
+    this.setData({ pendingLoading: true });
     try {
       const res = await cloud.callFunctionQuiet({
         name: 'audit/getPendingAuditOrders',
@@ -66,11 +128,56 @@ Page({
           processing: false
         }));
 
-        this.setData({ pendingList: list, loading: false });
+        this.setData({
+          pendingList: list,
+          pendingLoading: false,
+          pendingCount: res.data.total || list.length
+        });
       }
     } catch (err) {
       console.error('Load pending orders error:', err);
-      this.setData({ loading: false });
+      this.setData({ pendingLoading: false });
+    }
+  },
+
+  /**
+   * 重置并加载审批记录
+   */
+  resetAndLoadHistory() {
+    this.setData({ historyList: [], historyPage: 1, historyHasMore: true });
+    this.loadHistory();
+  },
+
+  /**
+   * 加载审批记录
+   */
+  async loadHistory() {
+    if (this.data.historyLoading || !this.data.historyHasMore) return;
+    this.setData({ historyLoading: true });
+
+    try {
+      const res = await cloud.callFunctionQuiet({
+        name: 'audit/getAuditHistory',
+        data: { limit: 200 }
+      });
+
+      if (res.code === 0 && res.data) {
+        const list = (res.data || []).map(log => ({
+          ...log,
+          created_at: this.formatDateTime(log.created_at),
+          action_text: log.action === 'APPROVE' ? '通过' : '驳回',
+          action_class: log.action === 'APPROVE' ? 'approve' : 'reject'
+        }));
+
+        this.setData({
+          historyList: list,
+          historyLoading: false,
+          historyHasMore: false
+        });
+      }
+    } catch (err) {
+      console.error('Load history error:', err);
+      this.setData({ historyLoading: false });
     }
   },
 
@@ -132,9 +239,8 @@ Page({
   /**
    * 通过审核
    */
-  async onApproveTap(e) {
+  onApproveTap(e) {
     const id = e.currentTarget.dataset.id;
-
     wx.showModal({
       title: '确认审核',
       content: '确定通过该采购申请？',
@@ -165,7 +271,6 @@ Page({
    * 执行审核操作
    */
   async doAudit(id, action, rejectReason) {
-    // 更新状态为处理中
     let list = this.data.pendingList.map(item => {
       if (item._id === id) {
         return { ...item, processing: true };
@@ -177,11 +282,7 @@ Page({
     try {
       const res = await cloud.callFunctionQuiet({
         name: 'audit/auditOrder',
-        data: {
-          orderId: id,
-          action,
-          rejectReason
-        }
+        data: { orderId: id, action, rejectReason }
       });
 
       if (res.code === 0) {
@@ -190,13 +291,19 @@ Page({
           icon: 'success'
         });
 
-        // 从列表移除
         this.setData({
-          pendingList: this.data.pendingList.filter(item => item._id !== id)
+          pendingList: this.data.pendingList.filter(item => item._id !== id),
+          pendingCount: Math.max(0, this.data.pendingCount - 1),
+          approvedCount: action === 'APPROVE' ? this.data.approvedCount + 1 : this.data.approvedCount,
+          rejectedCount: action === 'REJECT' ? this.data.rejectedCount + 1 : this.data.rejectedCount
         });
+
+        // 刷新审批记录
+        if (this.data.activeTab === 'history') {
+          this.resetAndLoadHistory();
+        }
       } else {
         wx.showToast({ title: res.message || '操作失败', icon: 'none' });
-        // 恢复状态
         this.setData({
           pendingList: this.data.pendingList.map(item => {
             if (item._id === id) {

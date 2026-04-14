@@ -55,51 +55,69 @@ exports.main = async (event, context) => {
 
     // 构建时间查询
     const timeQuery = {};
-    if (startDate) {
-      timeQuery.created_at = timeQuery.created_at || {};
-      timeQuery.created_at.$gte = new Date(startDate);
-    }
-    if (endDate) {
-      timeQuery.created_at = timeQuery.created_at || {};
-      timeQuery.created_at.$lte = new Date(endDate + 'T23:59:59');
+    if (startDate && endDate) {
+      const start = new Date(startDate + 'T00:00:00.000Z');
+      const end = new Date(endDate + 'T23:59:59.999Z');
+      timeQuery.created_at = db.command.gte(start).and(db.command.lte(end));
+    } else if (startDate) {
+      const start = new Date(startDate + 'T00:00:00.000Z');
+      timeQuery.created_at = db.command.gte(start);
+    } else if (endDate) {
+      const end = new Date(endDate + 'T23:59:59.999Z');
+      timeQuery.created_at = db.command.lte(end);
     }
 
     let result = [];
 
+    // 分页查询辅助函数
+    async function getAllRecords(collection, query, fieldSpec) {
+      const allData = [];
+      let skip = 0;
+      const limit = 100;
+      let hasMore = true;
+      while (hasMore) {
+        let q = db.collection(collection).where(query).skip(skip).limit(limit);
+        if (fieldSpec) q = q.field(fieldSpec);
+        const res = await q.get();
+        allData.push(...(res.data || []));
+        if ((res.data || []).length < limit) {
+          hasMore = false;
+        } else {
+          skip += limit;
+        }
+      }
+      return allData;
+    }
+
     if (dimension === 'STORE') {
-      // 按门店统计
+      // 按门店统计 - 剔除驳回订单
       const storesRes = await db.collection('store')
         .where({ status: 'ENABLED' })
         .get();
 
       for (const store of storesRes.data || []) {
-        const query = { ...timeQuery, store_id: store._id };
+        const query = { ...timeQuery, store_id: store._id, status: db.command.neq('REJECTED') };
 
-        const reportRes = await db.collection('purchase_order')
-          .where(query)
-          .field({ report_amount: true, actual_amount: true })
-          .get();
+        const reportData = await getAllRecords('purchase_order', query, { report_amount: true, actual_amount: true });
 
-        const pendingRes = await db.collection('purchase_order')
-          .where({ ...query, status: 'APPROVED' })
-          .field({ report_amount: true })
-          .get();
+        const pendingData = await getAllRecords('purchase_order', { ...query, status: 'APPROVED' }, { report_amount: true });
 
         let reportAmount = 0;
         let actualAmount = 0;
-        (reportRes.data || []).forEach(o => {
+        reportData.forEach(o => {
           reportAmount += o.report_amount || 0;
           actualAmount += o.actual_amount || 0;
         });
 
         let pendingAmount = 0;
-        (pendingRes.data || []).forEach(o => pendingAmount += o.report_amount || 0);
+        pendingData.forEach(o => pendingAmount += o.report_amount || 0);
 
         const diff = actualAmount - reportAmount;
 
         result.push({
+          store_id: store._id,
           store_name: store.name,
-          order_count: reportRes.data ? reportRes.data.length : 0,
+          order_count: reportData.length,
           report_amount: reportAmount / 100,
           actual_amount: actualAmount / 100,
           pending_amount: pendingAmount / 100,
@@ -112,21 +130,23 @@ exports.main = async (event, context) => {
       result.sort((a, b) => b.actual_amount - a.actual_amount);
 
     } else if (dimension === 'BRAND') {
-      // 按品牌统计（需要关联商品表）
-      const ordersRes = await db.collection('purchase_order')
-        .where(timeQuery)
-        .field({ _id: true })
-        .get();
+      // 按品牌统计 - 剔除驳回订单
+      const nonRejectedQuery = { ...timeQuery, status: db.command.neq('REJECTED') };
+      const orderData = await getAllRecords('purchase_order', nonRejectedQuery, { _id: true });
 
-      const orderIds = (ordersRes.data || []).map(o => o._id);
+      const orderIds = orderData.map(o => o._id);
 
       if (orderIds.length > 0) {
-        const itemsRes = await db.collection('purchase_order_item')
-          .where({ order_id: db.command.in(orderIds) })
-          .get();
+        // 分批查询order_item（in操作最多支持100个值）
+        const itemData = [];
+        for (let i = 0; i < orderIds.length; i += 100) {
+          const batchIds = orderIds.slice(i, i + 100);
+          const batchItems = await getAllRecords('purchase_order_item', { order_id: db.command.in(batchIds) });
+          itemData.push(...batchItems);
+        }
 
         const brandStats = {};
-        (itemsRes.data || []).forEach(item => {
+        itemData.forEach(item => {
           if (!item.brand) return;
 
           if (!brandStats[item.brand]) {
@@ -155,21 +175,23 @@ exports.main = async (event, context) => {
       }
 
     } else if (dimension === 'CATEGORY') {
-      // 按类别统计
-      const ordersRes = await db.collection('purchase_order')
-        .where(timeQuery)
-        .field({ _id: true })
-        .get();
+      // 按类别统计 - 剔除驳回订单
+      const nonRejectedQuery = { ...timeQuery, status: db.command.neq('REJECTED') };
+      const orderData = await getAllRecords('purchase_order', nonRejectedQuery, { _id: true });
 
-      const orderIds = (ordersRes.data || []).map(o => o._id);
+      const orderIds = orderData.map(o => o._id);
 
       if (orderIds.length > 0) {
-        const itemsRes = await db.collection('purchase_order_item')
-          .where({ order_id: db.command.in(orderIds) })
-          .get();
+        // 分批查询order_item
+        const itemData = [];
+        for (let i = 0; i < orderIds.length; i += 100) {
+          const batchIds = orderIds.slice(i, i + 100);
+          const batchItems = await getAllRecords('purchase_order_item', { order_id: db.command.in(batchIds) });
+          itemData.push(...batchItems);
+        }
 
         const catStats = {};
-        (itemsRes.data || []).forEach(item => {
+        itemData.forEach(item => {
           const catName = item.category_name || '未知';
 
           if (!catStats[catName]) {
@@ -202,18 +224,15 @@ exports.main = async (event, context) => {
       }
 
     } else if (dimension === 'DIFFERENCE') {
-      // 执行差异分析（仅返回差异率异常的订单）
-      const threshold = 20; // 差异率阈值
+      // 执行差异分析
+      const threshold = 20;
 
-      const ordersRes = await db.collection('purchase_order')
-        .where({
-          ...timeQuery,
-          status: db.command.in(['PURCHASED', 'DELIVERED'])
-        })
-        .field({ order_no: true, store_id: true, report_amount: true, actual_amount: true })
-        .get();
+      const orderData = await getAllRecords('purchase_order', {
+        ...timeQuery,
+        status: db.command.in(['PURCHASED', 'DELIVERED'])
+      }, { order_no: true, store_id: true, store_name: true, report_amount: true, actual_amount: true });
 
-      (ordersRes.data || []).forEach(order => {
+      orderData.forEach(order => {
         const diff = (order.actual_amount || 0) - (order.report_amount || 0);
         const diffRate = order.report_amount > 0
           ? Math.abs(diff / order.report_amount * 100)

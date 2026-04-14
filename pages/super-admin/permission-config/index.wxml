@@ -1,1 +1,82 @@
-<view class="container"><text>权限配置开发中</text></view>
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">权限配置</view>
+    <view class="header-subtitle">管理各角色的菜单和功能权限</view>
+  </view>
+
+  <!-- 角色选择 -->
+  <view class="section-card">
+    <view class="section-title">选择角色</view>
+    <picker mode="selector" range="{{roles}}" range-key="label" value="{{selectedRoleIndex}}" bindchange="onRoleChange">
+      <view class="role-picker">
+        <text class="role-picker-value">{{roles[selectedRoleIndex].label}}</text>
+        <text class="role-picker-arrow">▼</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 菜单权限 -->
+  <view class="section-card" wx:if="{{config}}">
+    <view class="section-title">菜单权限</view>
+    <view class="section-desc">控制角色可看到的底部Tab和菜单入口</view>
+    <view class="tag-list">
+      <view class="tag-item {{item.active ? 'active' : ''}}"
+        wx:for="{{menuList}}" wx:key="code"
+        bindtap="onMenuToggle" data-code="{{item.code}}">
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能权限 -->
+  <view class="section-card" wx:if="{{config}}">
+    <view class="section-title">功能权限</view>
+    <view class="section-desc">控制角色可执行的操作</view>
+    <view class="tag-list">
+      <view class="tag-item {{item.active ? 'active' : ''}}"
+        wx:for="{{permList}}" wx:key="code"
+        bindtap="onPermToggle" data-code="{{item.code}}">
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据范围 -->
+  <view class="section-card" wx:if="{{config}}">
+    <view class="section-title">数据范围</view>
+    <view class="section-desc">控制角色可查看的数据边界</view>
+    <view class="scope-list">
+      <view class="scope-item {{config.data_scope === 'SELF' ? 'active' : ''}}" bindtap="onDataScopeChange" data-scope="SELF">
+        <view class="scope-radio {{config.data_scope === 'SELF' ? 'checked' : ''}}"></view>
+        <view class="scope-info">
+          <text class="scope-label">仅本人</text>
+          <text class="scope-desc">只能查看自己的数据</text>
+        </view>
+      </view>
+      <view class="scope-item {{config.data_scope === 'STORE' ? 'active' : ''}}" bindtap="onDataScopeChange" data-scope="STORE">
+        <view class="scope-radio {{config.data_scope === 'STORE' ? 'checked' : ''}}"></view>
+        <view class="scope-info">
+          <text class="scope-label">本门店</text>
+          <text class="scope-desc">可查看所在门店全部数据</text>
+        </view>
+      </view>
+      <view class="scope-item {{config.data_scope === 'ALL' ? 'active' : ''}}" bindtap="onDataScopeChange" data-scope="ALL">
+        <view class="scope-radio {{config.data_scope === 'ALL' ? 'checked' : ''}}"></view>
+        <view class="scope-info">
+          <text class="scope-label">全部门店</text>
+          <text class="scope-desc">可查看所有门店数据</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-bar" wx:if="{{config}}">
+    <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="{{saving ? '' : 'onSave'}}">
+      <text>{{saving ? '保存中...' : '保存配置'}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-placeholder"></view>
+</view>

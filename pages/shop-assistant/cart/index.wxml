@@ -2,6 +2,11 @@
   <!-- 引入价格格式化工具 -->
   <wxs src="../../../utils/format.wxs" module="format" />
 
+  <!-- 重新提报提示 -->
+  <view class="resubmit-banner" wx:if="{{resubmitOrderId}}">
+    <text class="resubmit-banner-text">重新提报模式，提交后将替代原驳回订单</text>
+  </view>
+
   <!-- 草稿提示入口 -->
   <view class="draft-entry" wx:if="{{draftCount > 0}}" bindtap="onToggleDrafts">
     <view class="draft-entry-left">
@@ -54,7 +59,6 @@
           <text class="meta-brand" wx:if="{{item.brand}}">{{item.brand}}</text>
           <text class="meta-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
         </view>
-        <text class="item-price">¥{{format.formatPrice(item.retailPrice || item.price)}}</text>
       </view>
 
       <!-- 数量控制 -->
@@ -68,7 +72,6 @@
             <text>+</text>
           </view>
         </view>
-        <view class="item-subtotal">¥{{format.formatPrice((item.retailPrice || item.price) * item.quantity)}}</view>
         <view class="delete-btn" catchtap="onDeleteItem" data-id="{{item._id}}">
           <text>删除</text>
         </view>

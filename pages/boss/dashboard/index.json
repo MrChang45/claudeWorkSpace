@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "老板大盘", "usingComponents": {} }
+{
+  "navigationBarTitleText": "数据看板",
+  "navigationBarBackgroundColor": "#7C3AED",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {}
+}

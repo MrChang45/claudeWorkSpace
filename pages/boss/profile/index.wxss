@@ -1,20 +1,21 @@
 /**
  * @fileOverview 老板我的页面样式
- * @description Refined Professional Design - 深海蓝绿主题
+ * @description 紫色主题 #7C3AED
  */
 
 .container {
   min-height: 100vh;
-  background-color: var(--gray-50);
+  background: #F5F7FA;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* 顶部用户信息卡片 */
+/* ==================== 顶部用户信息卡片 ==================== */
 .user-header {
   position: relative;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 50%, #5B21B6 100%);
   padding: 32rpx 24rpx 100rpx;
   border-radius: 0 0 48rpx 48rpx;
+  overflow: hidden;
 }
 
 .user-bg-pattern {
@@ -45,14 +46,6 @@
   height: 120rpx;
 }
 
-.avatar {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  border: 4rpx solid rgba(255, 255, 255, 0.3);
-  background: #E5E7EB;
-}
-
 .avatar-emoji {
   font-size: 56rpx;
   width: 120rpx;
@@ -67,29 +60,19 @@
   color: #ffffff;
 }
 
-.avatar-image {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  border: 4rpx solid rgba(255, 255, 255, 0.3);
-}
-
 .role-badge {
   position: absolute;
   bottom: -8rpx;
   left: 50%;
   transform: translateX(-50%);
   padding: 6rpx 16rpx;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
+  border-radius: 20rpx;
+  font-size: 20rpx;
   color: #FFFFFF;
   white-space: nowrap;
   font-weight: 500;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
-}
-
-.role-badge.role-BOSS {
-  background: linear-gradient(135deg, var(--info) 0%, #2563EB 100%);
 }
 
 .user-details {
@@ -102,7 +85,7 @@
 }
 
 .user-name {
-  font-size: var(--font-size-xl);
+  font-size: 36rpx;
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -112,7 +95,7 @@
 }
 
 .user-phone {
-  font-size: var(--font-size-sm);
+  font-size: 26rpx;
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -127,7 +110,7 @@
   padding: 6rpx 16rpx;
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
-  border-radius: var(--radius-full);
+  border-radius: 20rpx;
 }
 
 .store-icon {
@@ -135,11 +118,11 @@
 }
 
 .store-name {
-  font-size: var(--font-size-xs);
+  font-size: 22rpx;
   color: #FFFFFF;
 }
 
-/* 今日统计 */
+/* ==================== 审批统计 ==================== */
 .stats-section {
   position: relative;
   margin: -60rpx 24rpx 24rpx;
@@ -148,9 +131,9 @@
 
 .stats-card {
   background: #FFFFFF;
-  border-radius: var(--radius-md);
+  border-radius: 20rpx;
   padding: 28rpx;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
 }
 
 .stats-header {
@@ -161,14 +144,9 @@
 }
 
 .stats-title {
-  font-size: var(--font-size-md);
+  font-size: 30rpx;
   font-weight: 600;
-  color: var(--text-primary);
-}
-
-.stats-date {
-  font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
+  color: #1F2937;
 }
 
 .stats-grid {
@@ -182,36 +160,29 @@
   flex-direction: column;
   align-items: center;
   padding: 16rpx 8rpx;
-  background: var(--gray-50);
-  border-radius: var(--radius);
+  background: #F9FAFB;
+  border-radius: 12rpx;
 }
 
 .stat-number {
-  font-size: var(--font-size-md);
+  font-size: 36rpx;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #1F2937;
   line-height: 1.2;
 }
 
-.stat-number.warning {
-  color: var(--warning);
-}
-
-.stat-number.success {
-  color: var(--success);
-}
-
-.stat-number.primary {
-  color: var(--primary);
-}
+.stat-number.success { color: #10B981; }
+.stat-number.danger { color: #EF4444; }
+.stat-number.purple { color: #7C3AED; }
+.stat-number.warning { color: #F59E0B; }
 
 .stat-desc {
-  font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
+  font-size: 22rpx;
+  color: #9CA3AF;
   margin-top: 6rpx;
 }
 
-/* 功能菜单 */
+/* ==================== 功能菜单 ==================== */
 .menu-section {
   padding: 0 24rpx 24rpx;
 }
@@ -221,9 +192,9 @@
 }
 
 .menu-group-title {
-  font-size: var(--font-size-xs);
+  font-size: 22rpx;
   font-weight: 600;
-  color: var(--text-tertiary);
+  color: #9CA3AF;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 12rpx;
@@ -234,39 +205,45 @@
   display: flex;
   align-items: center;
   background: #FFFFFF;
-  border-radius: var(--radius-md);
+  border-radius: 12rpx;
   padding: 28rpx 24rpx;
   margin-bottom: 2rpx;
   transition: all 0.2s ease;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
 }
 
 .menu-item:first-child {
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: 12rpx 12rpx 0 0;
 }
 
 .menu-item:last-child {
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-radius: 0 0 12rpx 12rpx;
   margin-bottom: 0;
 }
 
 .menu-item:only-child {
-  border-radius: var(--radius-md);
+  border-radius: 12rpx;
 }
 
 .menu-item:active {
-  background: var(--gray-50);
+  background: #F9FAFB;
+  transform: scale(0.99);
 }
 
 .menu-icon-wrap {
   width: 72rpx;
   height: 72rpx;
-  background: var(--gray-100);
-  border-radius: var(--radius);
+  background: #F3F4F6;
+  border-radius: 16rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 20rpx;
   flex-shrink: 0;
+}
+
+.menu-icon-wrap.purple {
+  background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%);
 }
 
 .menu-icon {
@@ -280,16 +257,16 @@
 
 .menu-text {
   display: block;
-  font-size: var(--font-size);
+  font-size: 28rpx;
   font-weight: 500;
-  color: var(--text-primary);
+  color: #1F2937;
   margin-bottom: 4rpx;
 }
 
 .menu-desc {
   display: block;
-  font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
+  font-size: 22rpx;
+  color: #9CA3AF;
 }
 
 .menu-arrow {
@@ -303,11 +280,11 @@
 
 .menu-arrow text {
   font-size: 28rpx;
-  color: var(--gray-400);
+  color: #D1D5DB;
   font-weight: 300;
 }
 
-/* 退出登录 */
+/* ==================== 退出登录 ==================== */
 .logout-section {
   padding: 32rpx 24rpx;
   text-align: center;
@@ -322,15 +299,16 @@
   height: 96rpx;
   background: #FFFFFF;
   border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size);
+  border-radius: 12rpx;
+  font-size: 28rpx;
   font-weight: 500;
-  color: var(--error);
+  color: #EF4444;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
 }
 
 .btn-logout:active {
-  background: var(--error-bg);
+  background: #FEF2F2;
   transform: scale(0.98);
 }
 
@@ -344,14 +322,14 @@
 
 .version-text {
   display: block;
-  font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
+  font-size: 22rpx;
+  color: #9CA3AF;
   margin-top: 24rpx;
 }
 
-/* 底部占位 */
+/* ==================== 底部占位 ==================== */
 .bottom-placeholder {
-  height: 160rpx;
+  height: calc(100rpx + env(safe-area-inset-bottom) + 20rpx);
 }
 
 /* ==================== 动画 ==================== */

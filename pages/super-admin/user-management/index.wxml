@@ -170,4 +170,10 @@
       </view>
     </view>
   </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
 </view>

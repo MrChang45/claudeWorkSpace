@@ -1,28 +1,277 @@
 <view class="container">
-  <view class="status-card">
-    <text class="status-text">{{orderStatusText[order.status]}}</text>
-    <text class="status-desc">{{statusDesc}}</text>
+  <!-- 状态头部 -->
+  <view class="status-header status-{{order.status}}">
+    <text class="status-icon">{{statusIcon[order.status]}}</text>
+    <text class="status-label">{{statusText[order.status]}}</text>
   </view>
-  <view class="order-info card">
+
+  <!-- 订单信息卡 -->
+  <view class="info-card">
     <view class="info-row"><text class="info-label">订单编号</text><text class="info-value">{{order.order_no}}</text></view>
     <view class="info-row"><text class="info-label">门店</text><text class="info-value">{{order.store_name}}</text></view>
+    <view class="info-row"><text class="info-label">提报人</text><text class="info-value">{{order.applicant_name}}</text></view>
     <view class="info-row"><text class="info-label">提报时间</text><text class="info-value">{{order.created_at}}</text></view>
-    <view class="info-row" wx:if="{{order.remark}}"><text class="info-label">备注</text><text class="info-value">{{order.remark}}</text></view>
   </view>
-  <view class="items-section card">
-    <text class="section-title">采购明细</text>
-    <view class="item-row" wx:for="{{items}}" wx:key="_id">
-      <view class="item-info"><text class="item-name">{{item.product_name}}</text><text class="item-spec">{{item.spec}}</text></view>
-      <view class="item-quantity"><text>需求: {{item.quantity}}</text><text wx:if="{{item.actual_quantity}}">实采: {{item.actual_quantity}}</text></view>
-      <view class="item-amount"><text class="report-amount">¥{{item.purchase_price}}</text></view>
+
+  <!-- 金额汇总 -->
+  <view class="amount-card">
+    <view class="amount-row">
+      <text class="amount-label">提报金额</text>
+      <text class="amount-value primary">¥{{reportAmount}}</text>
+    </view>
+    <view class="amount-row" wx:if="{{order.actual_amount > 0}}">
+      <text class="amount-label">实际金额</text>
+      <text class="amount-value {{order.actual_amount > order.report_amount ? 'danger' : 'success'}}">¥{{order.actual_amount}}</text>
+    </view>
+    <view class="amount-row" wx:if="{{order.purchase_cost > 0}}">
+      <text class="amount-label">采购成本</text>
+      <text class="amount-value warning">¥{{order.purchase_cost}}</text>
+    </view>
+    <view class="amount-row" wx:if="{{order.profit !== 0 && order.profit !== undefined}}">
+      <text class="amount-label">采购利润</text>
+      <text class="amount-value {{order.profit >= 0 ? 'success' : 'danger'}}">¥{{order.profit}} ({{order.profit_rate}}%)</text>
     </view>
   </view>
-  <view class="amount-summary card">
-    <view class="summary-row"><text>提报金额</text><text class="amount">¥{{order.report_amount}}</text></view>
-    <view class="summary-row" wx:if="{{order.actual_amount > 0}}"><text>实际执行金额</text><text class="amount">¥{{order.actual_amount}}</text></view>
+
+  <!-- ===== APPROVED 状态：开始采购按钮 ===== -->
+  <view class="action-section" wx:if="{{order.status === 'APPROVED'}}">
+    <view class="btn-start" bindtap="onStartPurchase">
+      <text>{{submitting ? '处理中...' : '开始采购'}}</text>
+    </view>
   </view>
-  <view class="reject-reason card" wx:if="{{order.status === 'REJECTED' && order.reject_reason}}">
-    <text class="reason-title">驳回原因</text><text class="reason-content">{{order.reject_reason}}</text>
-    <button class="btn btn-primary" bindtap="onResubmit">重新提报</button>
+
+  <!-- ===== PURCHASING 状态：采购执行区域 ===== -->
+  <block wx:if="{{order.status === 'PURCHASING'}}">
+    <!-- 商品明细（可编辑实际数量） -->
+    <view class="items-card">
+      <view class="items-header">
+        <view class="items-title">采购明细</view>
+        <view class="btn-add-product" bindtap="onAddProduct">
+          <text>+ 添加商品</text>
+        </view>
+      </view>
+      <view class="item-row" wx:for="{{items}}" wx:key="_id">
+        <view class="item-info">
+          <text class="item-name">{{item.product_name}}</text>
+          <text class="item-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="item-demand">
+            <text class="demand-text">需求: {{item.quantity}}件</text>
+            <text class="demand-price">单价: ¥{{item.retail_price_display}}</text>
+          </view>
+          <!-- 采购状态标记（点击直接切换） -->
+          <view class="item-status-row">
+            <text class="status-label">采购状态：</text>
+            <view class="status-options">
+              <view class="status-btn {{item.purchase_status === 'NOT_PURCHASED' ? 'active' : ''}}" bindtap="onStatusChange" data-index="{{index}}" data-status="NOT_PURCHASED">未采购</view>
+              <view class="status-btn {{item.purchase_status === 'PURCHASED' ? 'active' : ''}}" bindtap="onStatusChange" data-index="{{index}}" data-status="PURCHASED">已采购</view>
+              <view class="status-btn {{item.purchase_status === 'PARTIAL' ? 'active' : ''}}" bindtap="onStatusChange" data-index="{{index}}" data-status="PARTIAL">部分采购</view>
+            </view>
+          </view>
+        </view>
+        <view class="item-edit">
+          <view class="edit-row">
+            <view class="edit-field">
+              <text class="edit-label">实际数量</text>
+              <input class="edit-input" type="number" value="{{item.actual_quantity}}" bindinput="onActualQuantityInput" data-index="{{index}}" placeholder="0" />
+            </view>
+            <view class="edit-field">
+              <text class="edit-label">实际单价</text>
+              <input class="edit-input" type="digit" value="{{item.actual_price_display}}" bindinput="onActualPriceInput" data-index="{{index}}" placeholder="{{item.retail_price_display}}" />
+            </view>
+          </view>
+          <view class="edit-row">
+            <view class="edit-field">
+              <text class="edit-label">小计金额</text>
+              <text class="edit-calc">¥{{item.actual_quantity * (item.actual_price_display || 0)}}</text>
+            </view>
+            <view class="btn-remove-item" catchtap="onRemoveItem" data-itemid="{{item._id}}" data-name="{{item.product_name}}">
+              <text>删除</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 整体实际执行金额输入 -->
+    <view class="amount-input-card">
+      <view class="amount-input-title">实际执行金额</view>
+      <view class="amount-input-row">
+        <text class="amount-input-unit">¥</text>
+        <input class="amount-input" type="digit" value="{{actualAmountInput}}" bindinput="onActualAmountInput" placeholder="请输入整体实际执行金额" />
+      </view>
+      <text class="amount-input-hint">输入该笔采购单的整体实际执行金额</text>
+    </view>
+
+    <!-- 实际采购总价输入 -->
+    <view class="amount-input-card cost-card">
+      <view class="amount-input-title">实际采购总价</view>
+      <view class="amount-input-row">
+        <text class="amount-input-unit">¥</text>
+        <input class="amount-input" type="digit" value="{{purchaseCostInput}}" bindinput="onPurchaseCostInput" placeholder="请输入实际采购成本（可选）" />
+      </view>
+      <text class="amount-input-hint">输入该笔采购的实际总成本，用于利润计算</text>
+    </view>
+
+    <!-- 利润预览 -->
+    <view class="profit-preview" wx:if="{{actualAmountInput && purchaseCostInput}}">
+      <view class="profit-row">
+        <text class="profit-label">预计利润</text>
+        <text class="profit-value {{profitClass}}">¥{{profitValue}}</text>
+      </view>
+      <view class="profit-row">
+        <text class="profit-label">预计利润率</text>
+        <text class="profit-value {{profitClass}}">{{profitPercent}}%</text>
+      </view>
+    </view>
+
+    <!-- 保存和完成采购按钮 -->
+    <view class="action-section dual">
+      <view class="btn-save" bindtap="onSavePurchase">
+        <text>{{submitting ? '保存中...' : '保存'}}</text>
+      </view>
+      <view class="btn-complete" bindtap="onCompletePurchase">
+        <text>{{submitting ? '提交中...' : '完成采购'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== PENDING_DELIVERY 状态：只读明细+标记到货 ===== -->
+  <block wx:if="{{order.status === 'PENDING_DELIVERY'}}">
+    <view class="items-card">
+      <view class="items-title">采购明细</view>
+      <view class="item-row" wx:for="{{items}}" wx:key="_id">
+        <view class="item-info">
+          <text class="item-name">{{item.product_name}}</text>
+          <text class="item-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="item-demand">
+            <text class="demand-text">需求: {{item.quantity}}件</text>
+            <text class="demand-text" wx:if="{{item.actual_quantity !== undefined}}"> | 实采: {{item.actual_quantity}}件</text>
+            <text class="demand-text" wx:if="{{item.actual_price_display}}"> | 单价: ¥{{item.actual_price_display}}</text>
+          </view>
+          <view class="item-status-display">
+            <text class="status-badge-display status-{{item.purchase_status}}">{{purchaseStatusMap[item.purchase_status] || '未采购'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- 金额与利润信息 -->
+    <view class="amount-card" wx:if="{{order.actual_amount > 0}}">
+      <view class="amount-row">
+        <text class="amount-label">实际金额</text>
+        <text class="amount-value success">¥{{order.actual_amount}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{order.purchase_cost > 0}}">
+        <text class="amount-label">采购成本</text>
+        <text class="amount-value warning">¥{{order.purchase_cost}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{order.profit !== 0 && order.profit !== undefined}}">
+        <text class="amount-label">采购利润</text>
+        <text class="amount-value {{order.profit >= 0 ? 'success' : 'danger'}}">¥{{order.profit}} ({{order.profit_rate}}%)</text>
+      </view>
+    </view>
+    <view class="action-section">
+      <view class="btn-received" bindtap="onMarkReceived">
+        <text>{{submitting ? '处理中...' : '确认已到货'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== DELIVERED 状态：只读明细 ===== -->
+  <block wx:if="{{order.status === 'DELIVERED'}}">
+    <view class="items-card">
+      <view class="items-title">采购明细</view>
+      <view class="item-row" wx:for="{{items}}" wx:key="_id">
+        <view class="item-info">
+          <text class="item-name">{{item.product_name}}</text>
+          <text class="item-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="item-demand">
+            <text class="demand-text">需求: {{item.quantity}}件</text>
+            <text class="demand-text" wx:if="{{item.actual_quantity !== undefined}}"> | 实采: {{item.actual_quantity}}件</text>
+            <text class="demand-text" wx:if="{{item.actual_price_display}}"> | 单价: ¥{{item.actual_price_display}}</text>
+          </view>
+          <view class="item-status-display">
+            <text class="status-badge-display status-{{item.purchase_status}}">{{purchaseStatusMap[item.purchase_status] || '未采购'}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- 金额与利润信息 -->
+    <view class="amount-card" wx:if="{{order.actual_amount > 0}}">
+      <view class="amount-row">
+        <text class="amount-label">实际金额</text>
+        <text class="amount-value success">¥{{order.actual_amount}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{order.purchase_cost > 0}}">
+        <text class="amount-label">采购成本</text>
+        <text class="amount-value warning">¥{{order.purchase_cost}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{order.profit !== 0 && order.profit !== undefined}}">
+        <text class="amount-label">采购利润</text>
+        <text class="amount-value {{order.profit >= 0 ? 'success' : 'danger'}}">¥{{order.profit}} ({{order.profit_rate}}%)</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="bottom-placeholder"></view>
+
+  <!-- 商品选择器弹窗 -->
+  <view class="picker-mask" wx:if="{{showProductPicker}}" bindtap="onCloseProductPicker"></view>
+  <view class="picker-modal {{showProductPicker ? 'show' : ''}}" wx:if="{{showProductPicker}}">
+    <view class="picker-header">
+      <text class="picker-title">添加商品</text>
+      <view class="picker-close" bindtap="onCloseProductPicker">✕</view>
+    </view>
+
+    <!-- 搜索框 -->
+    <view class="picker-search">
+      <input class="search-input" placeholder="搜索商品名称/编号" bindinput="onProductSearch" value="{{productKeyword}}" />
+    </view>
+
+    <!-- 已选商品 -->
+    <view class="selected-area" wx:if="{{selectedProducts.length > 0}}">
+      <view class="selected-title">已选 {{selectedProducts.length}} 种商品</view>
+      <view class="selected-list">
+        <view class="selected-item" wx:for="{{selectedProducts}}" wx:key="productId">
+          <text class="selected-name">{{item.name}}</text>
+          <view class="selected-qty">
+            <text class="qty-label">数量:</text>
+            <input class="qty-input" type="number" value="{{item.quantity}}" bindinput="onSelectedProductQuantityChange" data-index="{{index}}" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品列表 -->
+    <scroll-view class="picker-list" scroll-y>
+      <view class="product-item {{item.disabled ? 'disabled' : ''}} {{item.isSelected ? 'selected' : ''}}" wx:for="{{productList}}" wx:key="_id" bindtap="onProductSelect" data-index="{{index}}">
+        <view class="product-check">
+          <view class="check-icon {{item.isSelected ? 'checked' : ''}}">✓</view>
+        </view>
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <view class="product-meta">
+            <text class="meta-brand" wx:if="{{item.brand}}">{{item.brand}}</text>
+            <text class="meta-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          </view>
+          <text class="product-price">¥{{item.retail_price_display}}</text>
+        </view>
+        <text class="product-status" wx:if="{{item.disabled}}">已在订单中</text>
+      </view>
+
+      <view class="empty-products" wx:if="{{!productLoading && productList.length === 0}}">
+        <text>未找到商品</text>
+      </view>
+
+      <view class="loading-products" wx:if="{{productLoading}}">
+        <text>加载中...</text>
+      </view>
+    </scroll-view>
+
+    <!-- 确认按钮 -->
+    <view class="picker-footer">
+      <view class="btn-confirm {{selectedProducts.length === 0 ? 'disabled' : ''}}" bindtap="onConfirmAddProducts">
+        <text>确认添加 {{selectedProducts.length > 0 ? '(' + selectedProducts.length + ')' : ''}}</text>
+      </view>
+    </view>
   </view>
 </view>

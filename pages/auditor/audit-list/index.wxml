@@ -1,20 +1,85 @@
 <view class="container">
-  <!-- 状态筛选栏 -->
-  <view class="filter-bar">
-    <view class="filter-item {{selectedStatus === '' ? 'active' : ''}}" bindtap="onStatusChange" data-status="">
-      <text>全部</text>
+  <!-- 顶部固定区域 -->
+  <view class="sticky-top">
+    <!-- 统计概览 -->
+    <view class="summary-bar">
+      <view class="summary-item">
+        <text class="summary-num warning">{{summary.pendingCount}}</text>
+        <text class="summary-label">待审核</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-num success">{{summary.approvedCount}}</text>
+        <text class="summary-label">已通过</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-num danger">{{summary.rejectedCount}}</text>
+        <text class="summary-label">已驳回</text>
+      </view>
     </view>
-    <view class="filter-item {{selectedStatus === 'PENDING_AUDIT' ? 'active' : ''}}" bindtap="onStatusChange" data-status="PENDING_AUDIT">
-      <text>待审核</text>
+
+    <!-- 状态筛选 -->
+    <scroll-view class="status-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="status-tabs">
+        <view class="status-tab {{selectedStatus === item.key ? 'active' : ''}}"
+          wx:for="{{statusTabs}}" wx:key="key"
+          bindtap="onStatusTab" data-key="{{item.key}}">
+          <text>{{item.label}}</text>
+          <view class="tab-dot" wx:if="{{item.key === 'PENDING_AUDIT' && summary.pendingCount > 0}}"></view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 时间筛选行 -->
+    <view class="date-filter-bar">
+      <scroll-view class="quick-date-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="quick-dates">
+          <view class="quick-date {{selectedQuickDate === item.key ? 'active' : ''}}"
+            wx:for="{{quickDates}}" wx:key="key"
+            bindtap="onQuickDate" data-key="{{item.key}}">
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="date-label" wx:if="{{displayDateLabel}}" bindtap="onClearDateFilter">
+        <text class="date-label-text">{{displayDateLabel}}</text>
+        <text class="date-label-clear">✕</text>
+      </view>
     </view>
-    <view class="filter-item {{selectedStatus === 'APPROVED' ? 'active' : ''}}" bindtap="onStatusChange" data-status="APPROVED">
-      <text>已通过</text>
-    </view>
-    <view class="filter-item {{selectedStatus === 'REJECTED' ? 'active' : ''}}" bindtap="onStatusChange" data-status="REJECTED">
-      <text>已驳回</text>
-    </view>
-    <view class="filter-item {{selectedStatus === 'PURCHASING' ? 'active' : ''}}" bindtap="onStatusChange" data-status="PURCHASING">
-      <text>采购中</text>
+  </view>
+
+  <!-- 自定义日期面板（弹出层） -->
+  <view class="date-panel-overlay {{showDatePanel ? 'show' : ''}}" bindtap="onCloseDatePanel">
+    <view class="date-panel" catchtap="">
+      <view class="date-panel-header">
+        <text class="date-panel-title">自定义日期范围</text>
+        <text class="date-panel-close" bindtap="onCloseDatePanel">✕</text>
+      </view>
+      <view class="date-panel-body">
+        <view class="date-field">
+          <text class="date-field-label">开始日期</text>
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="date-field-value {{startDate ? '' : 'placeholder'}}">
+              <text>{{startDate || '请选择开始日期'}}</text>
+              <text class="date-field-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+        <view class="date-field">
+          <text class="date-field-label">结束日期</text>
+          <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+            <view class="date-field-value {{endDate ? '' : 'placeholder'}}">
+              <text>{{endDate || '请选择结束日期'}}</text>
+              <text class="date-field-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      <view class="date-panel-footer">
+        <view class="date-panel-btn secondary" bindtap="onClearDateFilter">清除筛选</view>
+        <view class="date-panel-btn primary" bindtap="onConfirmCustomDate">确定</view>
+      </view>
     </view>
   </view>
 
@@ -50,7 +115,7 @@
 
     <view class="empty-state" wx:if="{{!loading && orders.length === 0}}">
       <text class="empty-icon">📋</text>
-      <text class="empty-title">暂无订单</text>
+      <text class="empty-title">暂无{{statusText[selectedStatus]}}订单</text>
     </view>
 
     <view class="load-more" wx:if="{{loading}}">

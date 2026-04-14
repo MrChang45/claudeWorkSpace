@@ -67,20 +67,20 @@
       </view>
 
       <!-- 门店 -->
-      <view class="form-item store-item">
+      <view class="form-item store-item" wx:if="{{formData.role === 'SHOP_ASSISTANT' || formData.role === 'SHOP_MANAGER' || formData.role === 'AUDITOR' || formData.role === 'PURCHASER'}}">
         <view class="form-label">
-          <text class="label-text">所属门店</text>
+          <text class="label-text">{{formData.role === 'AUDITOR' || formData.role === 'PURCHASER' ? '所属总部' : '所属门店'}}</text>
         </view>
         <view class="form-control">
           <picker
             mode="selector"
-            range="{{storeOptions}}"
+            range="{{formData.role === 'AUDITOR' || formData.role === 'PURCHASER' ? hqOptions : storeOptions}}"
             range-key="name"
             bindchange="onStoreChange"
           >
             <view class="form-picker">
               <text class="{{formData.store_id ? 'picker-value' : 'picker-placeholder'}}">
-                {{formData.store_id ? storeOptions[formData.storeIndex].name : '请选择门店'}}
+                {{formData.store_id ? (formData.role === 'AUDITOR' || formData.role === 'PURCHASER' ? hqOptions[formData.storeIndex].name : storeOptions[formData.storeIndex].name) : (formData.role === 'AUDITOR' || formData.role === 'PURCHASER' ? '请选择总部' : '请选择门店')}}
               </text>
               <text class="picker-arrow">▼</text>
             </view>
@@ -93,6 +93,10 @@
     <view class="tip-card" wx:if="{{formData.role === 'SHOP_ASSISTANT' || formData.role === 'SHOP_MANAGER'}}">
       <text class="tip-icon">ℹ️</text>
       <text class="tip-text">店员/店长必须关联门店</text>
+    </view>
+    <view class="tip-card" wx:if="{{formData.role === 'AUDITOR' || formData.role === 'PURCHASER'}}">
+      <text class="tip-icon">ℹ️</text>
+      <text class="tip-text">{{formData.role === 'AUDITOR' ? '审核岗' : '采购岗'}}必须关联总部</text>
     </view>
   </view>
 

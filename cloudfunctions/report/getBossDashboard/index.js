@@ -78,13 +78,35 @@ exports.main = async (event, context) => {
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth() + 1;
 
+    // 分页查询辅助函数
+    async function getAllRecords(collection, query, fieldSpec) {
+      const allData = [];
+      let skip = 0;
+      const limit = 100;
+      let hasMore = true;
+      while (hasMore) {
+        let q = db.collection(collection).where(query).skip(skip).limit(limit);
+        if (fieldSpec) q = q.field(fieldSpec);
+        const res = await q.get();
+        allData.push(...(res.data || []));
+        if ((res.data || []).length < limit) {
+          hasMore = false;
+        } else {
+          skip += limit;
+        }
+      }
+      return allData;
+    }
+
     // 今日统计数据
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
 
+    // 今日统计 - 剔除驳回订单
     const todayCountRes = await db.collection('purchase_order')
       .where({
-        created_at: db.command.gte(todayStart).and(db.command.lte(todayEnd))
+        created_at: db.command.gte(todayStart).and(db.command.lte(todayEnd)),
+        status: db.command.neq('REJECTED')
       })
       .count();
 
@@ -99,44 +121,36 @@ exports.main = async (event, context) => {
     // 本月统计数据
     const monthRange = getMonthRange(currentYear, currentMonth);
 
-    // 本月提报金额
-    const monthReportRes = await db.collection('purchase_order')
-      .where({
-        created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end))
-      })
-      .field({ report_amount: true })
-      .get();
+    // 本月提报金额 - 剔除驳回订单
+    const monthReportData = await getAllRecords('purchase_order', {
+      created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end)),
+      status: db.command.neq('REJECTED')
+    }, { report_amount: true, status: true });
 
     let monthReportAmount = 0;
-    (monthReportRes.data || []).forEach(order => {
+    monthReportData.forEach(order => {
       monthReportAmount += order.report_amount || 0;
     });
 
     // 本月实际执行金额（已采购+已到货）
-    const monthActualRes = await db.collection('purchase_order')
-      .where({
-        status: db.command.in(['PURCHASED', 'DELIVERED']),
-        created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end))
-      })
-      .field({ actual_amount: true })
-      .get();
+    const monthActualData = await getAllRecords('purchase_order', {
+      status: db.command.in(['PURCHASED', 'DELIVERED']),
+      created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end))
+    }, { actual_amount: true });
 
     let monthActualAmount = 0;
-    (monthActualRes.data || []).forEach(order => {
+    monthActualData.forEach(order => {
       monthActualAmount += order.actual_amount || 0;
     });
 
     // 本月待执行金额（已通过审核但未采购）
-    const monthPendingRes = await db.collection('purchase_order')
-      .where({
-        status: 'APPROVED',
-        created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end))
-      })
-      .field({ report_amount: true })
-      .get();
+    const monthPendingData = await getAllRecords('purchase_order', {
+      status: 'APPROVED',
+      created_at: db.command.gte(monthRange.start).and(db.command.lte(monthRange.end))
+    }, { report_amount: true });
 
     let monthPendingAmount = 0;
-    (monthPendingRes.data || []).forEach(order => {
+    monthPendingData.forEach(order => {
       monthPendingAmount += order.report_amount || 0;
     });
 
@@ -151,37 +165,30 @@ exports.main = async (event, context) => {
       const m = monthDate.getMonth() + 1;
       const range = getMonthRange(monthDate.getFullYear(), m);
 
-      const reportRes = await db.collection('purchase_order')
-        .where({
-          created_at: db.command.gte(range.start).and(db.command.lte(range.end))
-        })
-        .field({ report_amount: true })
-        .get();
+      // 提报金额 - 剔除驳回订单
+      const reportData = await getAllRecords('purchase_order', {
+        created_at: db.command.gte(range.start).and(db.command.lte(range.end)),
+        status: db.command.neq('REJECTED')
+      }, { report_amount: true });
 
-      const actualRes = await db.collection('purchase_order')
-        .where({
-          status: db.command.in(['PURCHASED', 'DELIVERED']),
-          created_at: db.command.gte(range.start).and(db.command.lte(range.end))
-        })
-        .field({ actual_amount: true })
-        .get();
+      const actualData = await getAllRecords('purchase_order', {
+        status: db.command.in(['PURCHASED', 'DELIVERED']),
+        created_at: db.command.gte(range.start).and(db.command.lte(range.end))
+      }, { actual_amount: true });
 
-      const pendingRes = await db.collection('purchase_order')
-        .where({
-          status: 'APPROVED',
-          created_at: db.command.gte(range.start).and(db.command.lte(range.end))
-        })
-        .field({ report_amount: true })
-        .get();
+      const pendingData = await getAllRecords('purchase_order', {
+        status: 'APPROVED',
+        created_at: db.command.gte(range.start).and(db.command.lte(range.end))
+      }, { report_amount: true });
 
       let reportAmount = 0;
-      (reportRes.data || []).forEach(o => reportAmount += o.report_amount || 0);
+      reportData.forEach(o => reportAmount += o.report_amount || 0);
 
       let actualAmount = 0;
-      (actualRes.data || []).forEach(o => actualAmount += o.actual_amount || 0);
+      actualData.forEach(o => actualAmount += o.actual_amount || 0);
 
       let pendingAmount = 0;
-      (pendingRes.data || []).forEach(o => pendingAmount += o.report_amount || 0);
+      pendingData.forEach(o => pendingAmount += o.report_amount || 0);
 
       yearTrend.unshift({
         month: `${monthDate.getFullYear()}-${m.toString().padStart(2, '0')}`,
@@ -203,7 +210,7 @@ exports.main = async (event, context) => {
           report_amount: monthReportAmount / 100,
           actual_amount: monthActualAmount / 100,
           pending_amount: monthPendingAmount / 100,
-          order_count: monthReportRes.data ? monthReportRes.data.length : 0
+          order_count: monthReportData.length
         },
         year_trend: yearTrend
       }

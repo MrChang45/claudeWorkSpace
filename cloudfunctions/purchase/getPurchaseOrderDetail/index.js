@@ -90,6 +90,9 @@ exports.main = async (event, context) => {
     // 转换金额
     order.report_amount = order.report_amount / 100;
     order.actual_amount = order.actual_amount / 100;
+    order.purchase_cost = order.purchase_cost ? order.purchase_cost / 100 : 0;
+    order.profit = order.profit ? order.profit / 100 : 0;
+    order.profit_rate = order.profit_rate || 0;
 
     const items = (itemsRes.data || []).map(item => ({
       ...item,
@@ -97,7 +100,9 @@ exports.main = async (event, context) => {
       retail_price: item.retail_price ? item.retail_price / 100 : null,
       subtotal_report: item.subtotal_report / 100,
       actual_price: item.actual_price ? item.actual_price / 100 : null,
-      subtotal_actual: item.subtotal_actual ? item.subtotal_actual / 100 : null
+      actual_price_display: item.actual_price ? (item.actual_price / 100).toFixed(2) : null,
+      subtotal_actual: item.subtotal_actual ? item.subtotal_actual / 100 : null,
+      purchase_status: item.purchase_status || 'NOT_PURCHASED'
     }));
 
     return {

@@ -126,9 +126,10 @@ function saveCache(cache, functions) {
 }
 
 // 部署单个函数
-function deployFunction(funcName) {
+function deployFunction(funcName, funcPath) {
   try {
-    execSync(`tcb fn deploy ${funcName} --force`, {
+    // 使用 --dir 参数确保包含 node_modules
+    execSync(`tcb fn deploy ${funcName} --dir "${funcPath}" --force`, {
       encoding: 'utf-8',
       cwd: path.resolve('.'),
       stdio: 'pipe'
@@ -217,7 +218,7 @@ function main() {
     const { name } = toDeploy[i];
     console.log(`[${i + 1}/${toDeploy.length}] 📤 部署云函数: ${name}`);
 
-    const result = deployFunction(name);
+    const result = deployFunction(name, toDeploy[i].path);
 
     if (result.success) {
       console.log(`  ✅ 部署成功`);

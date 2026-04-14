@@ -1,0 +1,128 @@
+<view class="container">
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <view class="form-content" wx:else>
+    <!-- 商品信息展示 -->
+    <view class="section-card">
+      <view class="section-title">
+        <text class="title-icon">📋</text>
+        <text>商品信息</text>
+      </view>
+
+      <!-- 图片展示/上传 -->
+      <view class="image-section">
+        <view class="image-label">商品图片</view>
+        <view class="image-upload-area" wx:if="{{!ImageUrl && !product.image_url}}">
+          <view class="upload-btn" bindtap="chooseImage">
+            <text class="upload-icon">📷</text>
+            <text class="upload-text">添加图片</text>
+          </view>
+        </view>
+        <view class="image-preview" wx:else>
+          <image class="preview-img" src="{{ImageUrl || product.imageUrl || product.image_url}}" mode="aspectFill"></image>
+          <view class="image-actions">
+            <view class="image-btn change" bindtap="chooseImage">
+              <text>更换</text>
+            </view>
+            <view class="image-btn delete" bindtap="removeImage" wx:if="{{ImageUrl}}">
+              <text>删除</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="info-row">
+        <text class="info-label">商品名称</text>
+        <text class="info-value">{{product.name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">商品类别</text>
+        <text class="info-value">{{product.category_name || '-'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">品牌</text>
+        <text class="info-value">{{product.brand || '-'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">规格</text>
+        <text class="info-value">{{product.spec || '-'}}</text>
+      </view>
+      <view class="info-row" wx:if="{{product.submitted_by_name}}">
+        <text class="info-label">提交人</text>
+        <text class="info-value">{{product.submitted_by_name}}</text>
+      </view>
+      <view class="info-row" wx:if="{{product.submitted_at_str}}">
+        <text class="info-label">提交时间</text>
+        <text class="info-value">{{product.submitted_at_str}}</text>
+      </view>
+    </view>
+
+    <!-- 可修改的商品详情 -->
+    <view class="section-card">
+      <view class="section-title">
+        <text class="title-icon">✏️</text>
+        <text>修改信息（可选）</text>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text>商品名称</text></view>
+        <input class="form-input" placeholder="{{product.name}}" value="{{editName}}" bindinput="onNameInput" maxlength="100" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text>品牌</text></view>
+        <input class="form-input" placeholder="{{product.brand || '请输入品牌'}}" value="{{editBrand}}" bindinput="onBrandInput" maxlength="50" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text>规格</text></view>
+        <input class="form-input" placeholder="{{product.spec || '请输入规格'}}" value="{{editSpec}}" bindinput="onSpecInput" maxlength="50" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text>商品类别</text></view>
+        <picker range="{{categories}}" range-key="name" value="{{categoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker-value {{editCategoryName ? '' : 'placeholder'}}">
+            {{editCategoryName || product.category_name || '请选择类别'}}
+            <text class="picker-arrow">></text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 价格信息（审核通过必填） -->
+    <view class="section-card">
+      <view class="section-title">
+        <text class="title-icon">💰</text>
+        <text>价格信息（审核通过必填）</text>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>销售价（元）</text>
+        </view>
+        <view class="price-input-wrap">
+          <text class="price-unit">¥</text>
+          <input class="form-input price-input" type="digit" placeholder="0.00" value="{{retailPrice}}" bindinput="onRetailPriceInput" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-section">
+      <view class="btn-approve" bindtap="onApprove" hover-class="btn-hover">
+        <text>审核通过</text>
+      </view>
+      <view class="btn-reject" bindtap="onReject" hover-class="btn-hover">
+        <text>拒绝</text>
+      </view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </view>
+</view>

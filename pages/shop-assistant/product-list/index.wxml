@@ -2,7 +2,7 @@
   <!-- 引入价格格式化工具 -->
   <wxs src="../../../utils/format.wxs" module="format" />
 
-  <!-- 顶部搜索栏 -->
+  <!-- 顶部搜索栏（固定） -->
   <view class="search-header">
     <view class="search-bar">
       <view class="search-icon">🔍</view>
@@ -16,6 +16,17 @@
         confirm-type="search"
       />
       <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+  </view>
+
+  <!-- 新增商品横幅（固定在搜索栏下方） -->
+  <view class="add-product-banner" bindtap="onAddProduct">
+    <view class="banner-icon-wrap">
+      <text class="banner-icon">+</text>
+    </view>
+    <view class="banner-text">
+      <text class="banner-title">没找到想要的商品？</text>
+      <text class="banner-sub">点击这里自行新增</text>
     </view>
   </view>
 

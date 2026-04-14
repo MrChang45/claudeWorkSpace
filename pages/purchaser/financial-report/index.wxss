@@ -1,0 +1,735 @@
+/**
+ * @fileOverview 采购岗 - 财务统计报表样式
+ * @description 蓝色主题 #2563EB
+ */
+
+.container {
+  min-height: 100vh;
+  background: #F5F7FA;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 时间范围选择 ==================== */
+.date-section {
+  background: linear-gradient(165deg, #2563EB 0%, #1D4ED8 50%, #1E40AF 100%);
+  padding: 32rpx 24rpx 24rpx;
+}
+
+.date-tabs {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.date-tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 500;
+}
+
+.date-tab.active {
+  background: #FFFFFF;
+  color: #2563EB;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.date-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.date-sep {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 26rpx;
+}
+
+.date-info {
+  text-align: center;
+}
+
+.date-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ==================== 筛选栏 ==================== */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #F0F2F5;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 24rpx;
+  background: #F5F7FA;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  color: #606266;
+}
+
+.filter-icon {
+  font-size: 20rpx;
+}
+
+.filter-tags {
+  display: flex;
+  gap: 12rpx;
+  margin-left: 16rpx;
+}
+
+.filter-tag {
+  font-size: 22rpx;
+  color: #2563EB;
+  background: #EFF6FF;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+/* ==================== 筛选面板 ==================== */
+.filter-panel {
+  background: #FFFFFF;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #F0F2F5;
+}
+
+.filter-group {
+  margin-bottom: 24rpx;
+}
+
+.filter-group-title {
+  font-size: 24rpx;
+  color: #8C939D;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.filter-option {
+  padding: 12rpx 24rpx;
+  background: #F5F7FA;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  color: #606266;
+}
+
+.filter-option.active {
+  background: #EFF6FF;
+  color: #2563EB;
+  font-weight: 600;
+  border: 1rpx solid #BFDBFE;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F0F2F5;
+}
+
+.btn-reset {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  background: #F5F7FA;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #606266;
+  font-weight: 500;
+}
+
+.btn-confirm-filter {
+  flex: 2;
+  text-align: center;
+  padding: 20rpx 0;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ==================== 加载中 ==================== */
+.loading-section {
+  display: flex;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #8C939D;
+}
+
+/* ==================== 汇总卡片 ==================== */
+.summary-section {
+  padding: 24rpx;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.summary-card {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.summary-card.primary {
+  border-left: 6rpx solid #2563EB;
+}
+
+.summary-card.blue {
+  border-left: 6rpx solid #3B82F6;
+}
+
+.summary-card.success {
+  border-left: 6rpx solid #10B981;
+}
+
+.summary-card.danger {
+  border-left: 6rpx solid #EF4444;
+}
+
+.summary-label {
+  font-size: 22rpx;
+  color: #8C939D;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.summary-amount {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #303133;
+  display: block;
+}
+
+.summary-card.primary .summary-amount { color: #2563EB; }
+.summary-card.blue .summary-amount { color: #3B82F6; }
+.summary-card.success .summary-amount { color: #10B981; }
+.summary-card.danger .summary-amount { color: #EF4444; }
+
+.summary-footer {
+  display: flex;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 20rpx 0;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.footer-item {
+  flex: 1;
+  text-align: center;
+  border-right: 1rpx solid #F0F2F5;
+}
+
+.footer-item:last-child { border-right: none; }
+
+.footer-label {
+  font-size: 20rpx;
+  color: #8C939D;
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.footer-value {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #303133;
+  display: block;
+}
+
+.footer-value.success { color: #10B981; }
+.footer-value.danger { color: #EF4444; }
+
+/* ==================== Tab 切换 ==================== */
+.tab-section {
+  padding: 0 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.tab-bar {
+  display: flex;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 6rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #8C939D;
+  font-weight: 500;
+}
+
+.tab-item.active {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(37, 99, 235, 0.3);
+}
+
+/* ==================== 内容区域 ==================== */
+.tab-content {
+  padding: 0 24rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #303133;
+  margin-bottom: 16rpx;
+}
+
+/* ==================== 月度表格 ==================== */
+.month-table {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.table-header {
+  display: flex;
+  background: #F8FAFC;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #F0F2F5;
+}
+
+.th {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #8C939D;
+}
+
+.th.month { width: 160rpx; }
+.th.num { flex: 1; text-align: right; }
+
+.table-row {
+  display: flex;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #F5F7FA;
+  align-items: center;
+}
+
+.td {
+  font-size: 24rpx;
+  color: #303133;
+}
+
+.td.month { width: 160rpx; font-weight: 500; }
+.td.num { flex: 1; text-align: right; font-size: 22rpx; }
+.td.success { color: #10B981; }
+.td.danger { color: #EF4444; }
+
+/* ==================== 明细列表 ==================== */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.order-item {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.order-item:active {
+  background: #F8FAFC;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.order-no {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #303133;
+}
+
+.order-status {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
+}
+
+.order-status.status-APPROVED { color: #2563EB; background: #EFF6FF; }
+.order-status.status-PURCHASING { color: #D97706; background: #FFFBEB; }
+.order-status.status-PENDING_DELIVERY { color: #7C3AED; background: #F5F3FF; }
+.order-status.status-DELIVERED { color: #10B981; background: #ECFDF5; }
+
+.order-meta {
+  display: flex;
+  gap: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.order-store, .order-applicant {
+  font-size: 22rpx;
+  color: #8C939D;
+}
+
+.order-amounts {
+  display: flex;
+  gap: 0;
+  background: #F8FAFC;
+  border-radius: 12rpx;
+  padding: 16rpx 0;
+  margin-bottom: 12rpx;
+}
+
+.amount-col {
+  flex: 1;
+  text-align: center;
+  border-right: 1rpx solid #E8ECF0;
+}
+
+.amount-col:last-child { border-right: none; }
+
+.col-label {
+  font-size: 20rpx;
+  color: #8C939D;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.col-value {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #303133;
+  display: block;
+}
+
+.col-value.warning { color: #F59E0B; }
+.col-value.success { color: #10B981; }
+.col-value.danger { color: #EF4444; }
+
+.order-profit-rate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rate-label {
+  font-size: 22rpx;
+  color: #8C939D;
+}
+
+.rate-value {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.rate-value.success { color: #10B981; }
+.rate-value.danger { color: #EF4444; }
+
+/* ==================== 商品排行 ==================== */
+.product-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.product-rank-item {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.rank-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.rank-index {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+  color: #2563EB;
+  font-size: 24rpx;
+  font-weight: 700;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.rank-info {
+  flex: 1;
+}
+
+.rank-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #303133;
+  display: block;
+}
+
+.rank-spec {
+  font-size: 22rpx;
+  color: #8C939D;
+}
+
+.rank-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.rank-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 12rpx;
+  background: #F8FAFC;
+  border-radius: 8rpx;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #8C939D;
+}
+
+.stat-value {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #303133;
+}
+
+.stat-value.warning { color: #F59E0B; }
+.stat-value.success { color: #10B981; }
+.stat-value.danger { color: #EF4444; }
+
+.rank-profit-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.profit-bar-track {
+  flex: 1;
+  height: 12rpx;
+  background: #F0F2F5;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.profit-bar-fill {
+  height: 100%;
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+}
+
+.profit-bar-fill.positive { background: linear-gradient(90deg, #10B981, #34D399); }
+.profit-bar-fill.negative { background: linear-gradient(90deg, #EF4444, #F87171); }
+
+.profit-rate {
+  font-size: 24rpx;
+  font-weight: 700;
+  min-width: 100rpx;
+  text-align: right;
+}
+
+.profit-rate.success { color: #10B981; }
+.profit-rate.danger { color: #EF4444; }
+
+/* ==================== 趋势图表 ==================== */
+.trend-section {
+  margin-bottom: 32rpx;
+}
+
+.trend-chart {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.chart-bars {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  height: 260rpx;
+  padding-bottom: 10rpx;
+}
+
+.chart-bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.bar-label {
+  font-size: 20rpx;
+  color: #8C939D;
+}
+
+.bar-area {
+  display: flex;
+  gap: 4rpx;
+  align-items: flex-end;
+  height: 200rpx;
+}
+
+.bar {
+  width: 24rpx;
+  border-radius: 4rpx 4rpx 0 0;
+  min-height: 4rpx;
+}
+
+.cost-bar { background: linear-gradient(180deg, #2563EB, #60A5FA); }
+.profit-bar { background: linear-gradient(180deg, #10B981, #6EE7B7); }
+
+.bar-values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bv-cost { font-size: 18rpx; color: #2563EB; }
+.bv-profit { font-size: 18rpx; }
+.bv-profit.success { color: #10B981; }
+.bv-profit.danger { color: #EF4444; }
+
+.trend-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40rpx;
+  margin-top: 24rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #606266;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+}
+
+.legend-dot.cost { background: #2563EB; }
+.legend-dot.profit { background: #10B981; }
+
+/* 年度汇总行 */
+.year-table {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.year-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #F5F7FA;
+  gap: 16rpx;
+}
+
+.yr-month {
+  font-size: 24rpx;
+  color: #303133;
+  font-weight: 500;
+  width: 140rpx;
+  flex-shrink: 0;
+}
+
+.yr-bar-area {
+  flex: 1;
+  height: 16rpx;
+  background: #F0F2F5;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.yr-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #2563EB, #60A5FA);
+  border-radius: 8rpx;
+  min-width: 4rpx;
+}
+
+.yr-amount {
+  font-size: 22rpx;
+  color: #303133;
+  font-weight: 600;
+  width: 140rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.yr-rate {
+  font-size: 22rpx;
+  font-weight: 700;
+  width: 80rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.yr-rate.success { color: #10B981; }
+.yr-rate.danger { color: #EF4444; }
+
+/* ==================== 空状态 ==================== */
+.empty-hint {
+  text-align: center;
+  padding: 80rpx 0;
+  color: #8C939D;
+  font-size: 28rpx;
+}
+
+/* ==================== 底部占位 ==================== */
+.bottom-placeholder { height: 40rpx; }

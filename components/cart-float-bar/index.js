@@ -76,15 +76,10 @@ Component({
       const userRole = app.globalData.userInfo?.role || '';
 
       const totalQuantity = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
-      // 店员角色使用零售价(price字段=retailPrice)，其他角色使用采购价(purchasePrice字段)，数据库价格单位是分
+      // 所有角色统一使用销售价(price字段=retailPrice)，数据库价格单位是分
       let totalAmount;
-      if (userRole === 'SHOP_ASSISTANT') {
-        totalAmount = cart.reduce((sum, item) =>
-          sum + ((item.retailPrice || item.price || 0) * (item.quantity || 0)), 0);
-      } else {
-        totalAmount = cart.reduce((sum, item) =>
-          sum + ((item.purchasePrice || 0) * (item.quantity || 0)), 0);
-      }
+      totalAmount = cart.reduce((sum, item) =>
+        sum + ((item.retailPrice || item.price || 0) * (item.quantity || 0)), 0);
 
       this.setData({
         cartItems: cart,

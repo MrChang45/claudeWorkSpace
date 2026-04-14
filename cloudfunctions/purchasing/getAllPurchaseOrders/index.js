@@ -31,6 +31,40 @@ exports.main = async (event, context) => {
   } = event;
 
   try {
+    // 获取当前用户
+    const wxContext = cloud.getWXContext();
+    const openid = wxContext.OPENID;
+    const userId = event.userId || wxContext.USER_ID;
+
+    let user;
+
+    if (userId) {
+      const userByIdRes = await db.collection('user').doc(userId).get();
+      if (userByIdRes.data) {
+        user = userByIdRes.data;
+      }
+    }
+
+    if (!user && openid) {
+      const userRes = await db.collection('user')
+        .where({ _openid: openid, status: 'APPROVED' })
+        .limit(1)
+        .get();
+      if (userRes.data && userRes.data.length > 0) {
+        user = userRes.data[0];
+      }
+    }
+
+    if (!user) {
+      return { code: 401, message: '用户不存在' };
+    }
+
+    // 验证权限：只有审核岗、采购岗、老板、超级管理员可以查看所有订单
+    const allowedRoles = ['AUDITOR', 'PURCHASER', 'BOSS', 'SUPER_ADMIN'];
+    if (!allowedRoles.includes(user.role)) {
+      return { code: 403, message: '无权访问此功能' };
+    }
+
     const query = {};
 
     if (status) {

@@ -49,21 +49,28 @@ exports.main = async (event, context) => {
     }
 
     // 构建查询条件
-    const query = {
-      applicant_id: user._id
-    };
+    // 店长角色查询门店所有订单，其他角色只查自己的
+    let query = {};
+    if (user.role === 'SHOP_MANAGER' && user.store_id) {
+      query.store_id = user.store_id;
+    } else {
+      query.applicant_id = user._id;
+    }
 
     if (status) {
       query.status = status;
     }
 
     if (startDate || endDate) {
-      query.created_at = {};
       if (startDate) {
-        query.created_at.$gte = new Date(startDate);
+        query.created_at = db.command.gte(new Date(startDate));
       }
       if (endDate) {
-        query.created_at.$lte = new Date(endDate + 'T23:59:59');
+        if (query.created_at) {
+          query.created_at = db.command.gte(new Date(startDate)).and(db.command.lte(new Date(endDate + 'T23:59:59')));
+        } else {
+          query.created_at = db.command.lte(new Date(endDate + 'T23:59:59'));
+        }
       }
     }
 

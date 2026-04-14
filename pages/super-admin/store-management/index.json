@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "门店管理",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarBackgroundColor": "#6366F1",
   "navigationBarTextStyle": "white",
   "usingComponents": {
     "custom-tabbar": "/components/custom-tabbar/index"

@@ -2,7 +2,7 @@
   "usingComponents": {
     "custom-tabbar": "/components/custom-tabbar/index"
   },
-  "navigationBarTitleText": "待审批",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarTitleText": "审批中心",
+  "navigationBarBackgroundColor": "#5B21B6",
   "navigationBarTextStyle": "white"
 }

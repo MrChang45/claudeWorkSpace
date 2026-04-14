@@ -37,6 +37,24 @@ Page({
     }
   },
 
+  /**
+   * 标记驳回订单为已查看
+   */
+  markRejectedAsViewed(orderId) {
+    const viewedOrders = wx.getStorageSync('viewedRejectedOrders') || [];
+    if (!viewedOrders.includes(orderId)) {
+      viewedOrders.push(orderId);
+      wx.setStorageSync('viewedRejectedOrders', viewedOrders);
+    }
+  },
+
+  /**
+   * 获取已查看的驳回订单ID列表
+   */
+  getViewedRejectedOrders() {
+    return wx.getStorageSync('viewedRejectedOrders') || [];
+  },
+
   async loadOrderDetail() {
     try {
       wx.showLoading({ title: '加载中...' });
@@ -48,10 +66,28 @@ Page({
       if (res.code === 0) {
         const order = res.data.order;
 
+        // 如果是驳回订单，标记为已查看
+        if (order.status === 'REJECTED') {
+          this.markRejectedAsViewed(order._id);
+        }
+
         // 格式化时间
         if (order.created_at) {
           const d = new Date(order.created_at);
           order.created_at = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // 金额差异
+        let amountDiff = 0;
+        let diffType = '';
+        if (order.actual_amount && order.report_amount) {
+          amountDiff = order.actual_amount - order.report_amount;
+          if (amountDiff > 0) {
+            diffType = 'danger';
+          } else if (amountDiff < 0) {
+            diffType = 'success';
+          }
+          amountDiff = Math.abs(amountDiff).toFixed(2);
         }
 
         // 金额处理
@@ -62,7 +98,7 @@ Page({
           order.actual_amount = order.actual_amount.toFixed(2);
         }
 
-        // 商品明细 - 处理图片缓存
+        // 商品明细 - 处理图片缓存、状态标识
         const items = (res.data.items || []).map(item => {
           // 图片本地优先，网络回退，异步缓存
           if (item.product_id && item.image_url) {
@@ -70,13 +106,23 @@ Page({
           } else if (item.image_url) {
             item.imageMap = item.image_url;
           }
+          // 数量状态标识
+          if (!item.actual_quantity || item.actual_quantity === 0) {
+            item.qtyStatus = 'not-purchased';
+          } else if (item.actual_quantity !== item.quantity) {
+            item.qtyStatus = 'qty-mismatch';
+          } else {
+            item.qtyStatus = '';
+          }
           return item;
         });
 
         this.setData({
           order,
           items,
-          statusDesc: this.getStatusDesc(order.status)
+          statusDesc: this.getStatusDesc(order.status),
+          amountDiff: amountDiff || '',
+          diffType: diffType || ''
         });
       } else {
         wx.showToast({ title: res.message || '加载失败', icon: 'none' });
@@ -131,13 +177,30 @@ Page({
       if (existing) {
         existing.quantity = item.quantity;
       } else {
+        // 价格转为分存储
+        const localProducts = wx.getStorageSync('products') || [];
+        const localProduct = localProducts.find(p => p._id === item.product_id);
+
+        // item.retail_price 来自云函数已转为元，localProduct.retail_price 是分
+        let retailPrice;
+        if (item.retail_price) {
+          retailPrice = Math.round(item.retail_price * 100);
+        } else if (localProduct && localProduct.retail_price) {
+          retailPrice = Math.round(localProduct.retail_price);
+        } else {
+          retailPrice = 0;
+        }
+
+        const localImage = imageCache.getLocalImage(item.product_id);
+
         cart.push({
           _id: item.product_id,
           name: item.product_name,
           spec: item.spec || '',
           brand: item.brand || '',
-          purchase_price: item.purchase_price,
-          image_url: item.image_url || '',
+          imageUrl: localImage || item.image_url || '',
+          retailPrice: retailPrice,
+          price: retailPrice,
           quantity: item.quantity
         });
       }

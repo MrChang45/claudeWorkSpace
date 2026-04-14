@@ -1,8 +1,9 @@
 {
-  "navigationBarTitleText": "商品列表",
-  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "商品管理",
+  "navigationBarBackgroundColor": "#1D4ED8",
+  "navigationBarTextStyle": "white",
+  "disableScroll": true,
   "usingComponents": {
-    "cart-float-bar": "/components/cart-float-bar/index",
     "custom-tabbar": "/components/custom-tabbar/index"
   }
 }

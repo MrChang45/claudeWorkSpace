@@ -1,6 +1,6 @@
 /**
  * @fileOverview 修改密码页面
- * @description 用户修改登录密码
+ * @description 用户修改登录密码，提交Loading，成功跳转首页
  */
 
 const cloud = require('../../../libs/cloudcall');
@@ -11,7 +11,20 @@ Page({
     newPassword: '',
     confirmPassword: '',
     loading: false,
-    showPassword: false
+    showPassword: false,
+    canSubmit: false
+  },
+
+  /**
+   * 检查是否可提交
+   */
+  checkCanSubmit() {
+    const { oldPassword, newPassword, confirmPassword } = this.data;
+    const canSubmit = oldPassword.length >= 6 &&
+      newPassword.length >= 6 &&
+      confirmPassword.length >= 6 &&
+      !this.data.loading;
+    this.setData({ canSubmit });
   },
 
   /**
@@ -19,6 +32,7 @@ Page({
    */
   onOldPasswordInput(e) {
     this.setData({ oldPassword: e.detail.value });
+    this.checkCanSubmit();
   },
 
   /**
@@ -26,6 +40,7 @@ Page({
    */
   onNewPasswordInput(e) {
     this.setData({ newPassword: e.detail.value });
+    this.checkCanSubmit();
   },
 
   /**
@@ -33,21 +48,22 @@ Page({
    */
   onConfirmPasswordInput(e) {
     this.setData({ confirmPassword: e.detail.value });
+    this.checkCanSubmit();
   },
 
   /**
    * 切换密码可见性
    */
   onTogglePassword() {
-    this.setData({
-      showPassword: !this.data.showPassword
-    });
+    this.setData({ showPassword: !this.data.showPassword });
   },
 
   /**
    * 表单提交
    */
   async onSubmit() {
+    if (this.data.loading || !this.data.canSubmit) return;
+
     const { oldPassword, newPassword, confirmPassword } = this.data;
 
     // 验证旧密码
@@ -56,23 +72,13 @@ Page({
       return;
     }
 
-    // 验证新密码
-    if (!newPassword) {
-      wx.showToast({ title: '请输入新密码', icon: 'none' });
-      return;
-    }
-
+    // 验证新密码格式
     if (!/^[a-zA-Z0-9]{6,20}$/.test(newPassword)) {
       wx.showToast({ title: '新密码为6-20位字母数字组合', icon: 'none' });
       return;
     }
 
     // 验证确认密码
-    if (!confirmPassword) {
-      wx.showToast({ title: '请再次输入新密码', icon: 'none' });
-      return;
-    }
-
     if (newPassword !== confirmPassword) {
       wx.showToast({ title: '两次新密码输入不一致', icon: 'none' });
       return;
@@ -83,7 +89,8 @@ Page({
       return;
     }
 
-    this.setData({ loading: true });
+    this.setData({ loading: true, canSubmit: false });
+    wx.showLoading({ title: '提交中...', mask: true });
 
     try {
       const res = await cloud.callFunctionQuiet({
@@ -95,25 +102,30 @@ Page({
         }
       });
 
+      wx.hideLoading();
+
       if (res.code === 0) {
-        wx.showModal({
-          title: '修改成功',
-          content: '密码修改成功，请使用新密码重新登录',
-          showCancel: false,
-          confirmText: '重新登录',
-          success: () => {
-            const app = getApp();
-            app.logout();
-          }
-        });
+        wx.showToast({ title: '修改成功', icon: 'success', duration: 1500 });
+
+        // 清除登录状态
+        const app = getApp();
+        app.logout();
+
+        // 延迟跳转首页
+        setTimeout(() => {
+          wx.reLaunch({ url: '/pages/index/index' });
+        }, 1500);
       } else {
         wx.showToast({ title: res.message || '修改失败', icon: 'none' });
+        this.setData({ loading: false });
+        this.checkCanSubmit();
       }
     } catch (err) {
       console.error('Update password error:', err);
-      wx.showToast({ title: '修改失败', icon: 'none' });
-    } finally {
+      wx.hideLoading();
+      wx.showToast({ title: '修改失败，请重试', icon: 'none' });
       this.setData({ loading: false });
+      this.checkCanSubmit();
     }
   }
 });

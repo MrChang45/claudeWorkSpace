@@ -30,12 +30,13 @@ Page({
   },
 
   onLoad() {
-    // 检查权限
+    // 检查权限（超管和采购岗可用）
     const app = getApp();
     const userInfo = app.globalData.userInfo;
-    if (userInfo.role !== 'SUPER_ADMIN') {
+    const allowedRoles = ['SUPER_ADMIN', 'PURCHASER'];
+    if (!allowedRoles.includes(userInfo.role)) {
       wx.showToast({
-        title: '仅超级管理员可用',
+        title: '无权限访问',
         icon: 'none'
       });
       setTimeout(() => {
@@ -101,7 +102,7 @@ Page({
       // 云函数不存在或失败，提示用户手动操作
       wx.showModal({
         title: '模板下载失败',
-        content: '云函数暂不可用，请联系管理员或手动创建Excel文件，表头为：\n\nproduct_name, brand, category, spec, purchase_price, retail_price',
+        content: '云函数暂不可用，请联系管理员或手动创建Excel文件，表头为：\n\nproduct_name, brand, category, spec, retail_price',
         confirmText: '知道了',
         showCancel: false
       });
@@ -414,7 +415,7 @@ Page({
    * 跳转到商品列表
    */
   goToProductList() {
-    wx.switchTab({
+    wx.reLaunch({
       url: '/pages/purchaser/product-list/index'
     });
   },

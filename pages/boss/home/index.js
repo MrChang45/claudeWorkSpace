@@ -1,6 +1,6 @@
 ﻿/**
  * @fileOverview 老板首页
- * @description 数据大盘，图标可视化
+ * @description 数据大盘 + 待审批快捷入口 + 本月统计 + 审批记录
  */
 
 const cloud = require('../../../libs/cloudcall');
@@ -18,75 +18,61 @@ Page({
     month: {
       report_amount: '0.00',
       actual_amount: '0.00',
-      pending_amount: '0.00'
+      order_count: 0
     },
     diffRate: '0%',
     diffRateClass: '',
     trendData: [],
+    recentAuditLogs: [],
     loading: true
   },
 
   onLoad() {
     this.initDate();
-    this.loadData();
   },
 
   onShow() {
-    // 每次显示时刷新数据
     this.loadData();
   },
 
-  /**
-   * 初始化日期
-   */
   initDate() {
     const now = new Date();
     const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const monthStr = `${now.getFullYear()}年${now.getMonth() + 1}月`;
-    this.setData({
-      currentDate: dateStr,
-      currentMonth: monthStr
-    });
+    this.setData({ currentDate: dateStr, currentMonth: monthStr });
   },
 
-  /**
-   * 加载数据
-   */
   async loadData() {
     this.setData({ loading: true });
-
     try {
-      const res = await cloud.callFunctionQuiet({
-        name: 'report/getBossDashboard',
-        data: {}
-      });
+      // 并行加载仪表盘和审批记录
+      const [dashRes, auditRes] = await Promise.all([
+        cloud.callFunctionQuiet({ name: 'report/getBossDashboard', data: {} }),
+        cloud.callFunctionQuiet({ name: 'audit/getAuditHistory', data: { limit: 5 } })
+      ]);
 
-      if (res.code === 0 && res.data) {
-        const { today, month, year_trend } = res.data;
+      if (dashRes.code === 0 && dashRes.data) {
+        const { today, month, year_trend } = dashRes.data;
 
-        // 计算差异率
         const reportAmt = parseFloat(month.report_amount) || 0;
         const actualAmt = parseFloat(month.actual_amount) || 0;
+        const orderCount = month.order_count || 0;
         const diff = actualAmt - reportAmt;
         let diffRate = '0%';
         let diffRateClass = '';
-
         if (reportAmt > 0) {
           const rate = (diff / reportAmt * 100).toFixed(1);
           diffRate = `${rate}%`;
           diffRateClass = diff < 0 ? 'danger' : 'success';
         }
 
-        // 处理趋势数据（取最近6个月）
-        const trendData = (year_trend || []).slice(-6).map(item => {
-          const maxVal = Math.max(reportAmt, actualAmt) || 10000;
-          return {
-            ...item,
-            monthShort: item.month.split('-')[1] + '月',
-            reportHeight: Math.max((item.report_amount / maxVal) * 100, 5),
-            actualHeight: Math.max((item.actual_amount / maxVal) * 100, 5)
-          };
-        });
+        const maxVal = Math.max(reportAmt, actualAmt) || 10000;
+        const trendData = (year_trend || []).slice(-6).map(item => ({
+          ...item,
+          monthShort: item.month.split('-')[1] + '月',
+          reportHeight: Math.max((item.report_amount / maxVal) * 100, 5),
+          actualHeight: Math.max((item.actual_amount / maxVal) * 100, 5)
+        }));
 
         this.setData({
           today: {
@@ -96,15 +82,25 @@ Page({
             pending_purchase: today.pending_purchase || 0
           },
           month: {
-            report_amount: (reportAmt / 100).toFixed(2),
-            actual_amount: (actualAmt / 100).toFixed(2),
-            pending_amount: ((month.pending_amount || 0) / 100).toFixed(2)
+            report_amount: reportAmt.toFixed(2),
+            actual_amount: actualAmt.toFixed(2),
+            order_count: orderCount
           },
           diffRate: diff >= 0 ? `+${diffRate}` : `-${diffRate}`,
-          diffRateClass: diffRateClass,
+          diffRateClass,
           trendData,
           loading: false
         });
+      }
+
+      // 审批记录
+      if (auditRes.code === 0 && auditRes.data) {
+        const logs = (auditRes.data || []).slice(0, 5).map(log => ({
+          ...log,
+          created_at: this.formatDateTime(log.created_at),
+          action_text: log.action === 'APPROVE' ? '通过' : (log.action === 'REJECT' ? '驳回' : log.action)
+        }));
+        this.setData({ recentAuditLogs: logs });
       }
     } catch (err) {
       console.error('Load boss dashboard error:', err);
@@ -112,17 +108,17 @@ Page({
     }
   },
 
-  /**
-   * 跳转审批页面
-   */
-  goToApproval() {
-    wx.reLaunch({ url: '/pages/boss/boss-approval' });
+  formatDateTime(date) {
+    if (!date) return '';
+    const d = new Date(date);
+    return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   },
 
-  /**
-   * 跳转报表页面
-   */
+  goToApproval() {
+    wx.navigateTo({ url: '/pages/boss/approval/index' });
+  },
+
   goToReport() {
-    wx.reLaunch({ url: '/pages/boss/boss-report' });
+    wx.navigateTo({ url: '/pages/boss/report/index' });
   }
 });

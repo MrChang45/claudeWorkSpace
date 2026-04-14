@@ -14,7 +14,14 @@ Page({
     totalQuantity: 0,
     draftOrders: [],
     draftCount: 0,
-    showDrafts: false
+    showDrafts: false,
+    resubmitOrderId: '' // 重新提报的原订单ID
+  },
+
+  onLoad(options) {
+    if (options.resubmit === '1' && options.orderId) {
+      this.setData({ resubmitOrderId: options.orderId });
+    }
   },
 
   onShow() {
@@ -177,6 +184,7 @@ Page({
       items: JSON.parse(JSON.stringify(cart)),
       totalAmount: Number((totalAmount / 100).toFixed(2)),
       totalQuantity,
+      resubmitOrderId: this.data.resubmitOrderId || undefined, // 保存重新提报订单ID
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
@@ -256,14 +264,17 @@ Page({
 
             const result = await cloud.callFunction({
               name: 'purchase/createPurchaseOrder',
-              data: { items }
+              data: {
+                items,
+                resubmitOrderId: draft.resubmitOrderId || this.data.resubmitOrderId || undefined
+              }
             });
 
             if (result.code === 0) {
               const newDrafts = drafts.filter(d => d.draftId !== draftId);
               wx.setStorageSync('draftOrders', newDrafts);
 
-              wx.showToast({ title: '提交成功', icon: 'success' });
+              wx.showToast({ title: result.message || '提交成功', icon: 'success' });
               this.loadDrafts();
 
               setTimeout(() => {
@@ -324,14 +335,17 @@ Page({
 
             const result = await cloud.callFunction({
               name: 'purchase/createPurchaseOrder',
-              data: { items }
+              data: {
+                items,
+                resubmitOrderId: this.data.resubmitOrderId || undefined
+              }
             });
 
             if (result.code === 0) {
               wx.removeStorageSync('cart');
               getApp().emitCartUpdate && getApp().emitCartUpdate();
 
-              wx.showToast({ title: '提交成功', icon: 'success' });
+              wx.showToast({ title: result.message || '提交成功', icon: 'success' });
 
               setTimeout(() => {
                 wx.switchTab({ url: '/pages/shop-assistant/my-orders/index' });

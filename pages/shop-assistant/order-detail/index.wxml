@@ -48,9 +48,12 @@
       <text class="amount-label">提报金额</text>
       <text class="amount-value">¥{{order.report_amount}}</text>
     </view>
-    <view class="amount-sub" wx:if="{{order.actual_amount > 0}}">
+    <view class="amount-sub {{diffType ? 'diff-' + diffType : ''}}" wx:if="{{order.actual_amount > 0}}">
       <text class="amount-sub-label">实际执行金额</text>
-      <text class="amount-sub-value">¥{{order.actual_amount}}</text>
+      <view class="amount-sub-right">
+        <text class="amount-sub-value">¥{{order.actual_amount}}</text>
+        <text class="diff-tag diff-tag-{{diffType}}" wx:if="{{diffType}}">{{diffType === 'danger' ? '超支' : '节约'}} ¥{{amountDiff}}</text>
+      </view>
     </view>
   </view>
 
@@ -62,34 +65,45 @@
     </view>
 
     <view class="items-list">
-      <view class="product-item" wx:for="{{items}}" wx:key="_id">
-        <!-- 商品图片 -->
-        <view class="item-image-wrap">
-          <image
-            class="item-image"
-            src="{{item.imageMap || item.image_url || '/images/default-product.png'}}"
-            mode="aspectFill"
-            binderror="onItemImageError"
-            data-index="{{index}}"
-          />
-        </view>
-        <!-- 商品信息 -->
-        <view class="item-detail">
-          <text class="item-name">{{item.product_name}}</text>
-          <view class="item-spec-row">
-            <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
-            <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+      <!-- 待审核/已驳回/待采购状态：基础显示 -->
+      <block wx:if="{{order.status === 'PENDING_AUDIT' || order.status === 'REJECTED' || order.status === 'APPROVED'}}">
+        <view class="product-item" wx:for="{{items}}" wx:key="_id">
+          <view class="item-image-wrap">
+            <image class="item-image" src="{{item.imageMap || item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
           </view>
-          <view class="item-qty">
-            <text class="qty-demand">需求 {{item.quantity}}</text>
-            <text class="qty-actual" wx:if="{{item.actual_quantity}}">实采 {{item.actual_quantity}}</text>
+          <view class="item-detail">
+            <text class="item-name">{{item.product_name}}</text>
+            <view class="item-spec-row">
+              <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
+              <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+            </view>
+            <view class="item-qty">
+              <text class="qty-demand">需求 {{item.quantity}}</text>
+            </view>
           </view>
         </view>
-        <!-- 金额 -->
-        <view class="item-amount">
-          <text class="item-price">¥{{item.purchase_price}}</text>
+      </block>
+      <!-- 采购中/待到货/已到货状态：显示采购状态 -->
+      <block wx:else>
+        <view class="product-item {{item.qtyStatus}}" wx:for="{{items}}" wx:key="_id">
+          <view class="item-image-wrap">
+            <image class="item-image" src="{{item.imageMap || item.image_url || '/images/default-product.png'}}" mode="aspectFill" binderror="onItemImageError" data-index="{{index}}" />
+            <view class="not-purchased-tag" wx:if="{{item.qtyStatus === 'not-purchased'}}">未采购</view>
+          </view>
+          <view class="item-detail">
+            <text class="item-name">{{item.product_name}}</text>
+            <view class="item-spec-row">
+              <text class="item-spec" wx:if="{{item.brand}}">{{item.brand}}</text>
+              <text class="item-spec highlight" wx:if="{{item.spec}}">{{item.spec}}</text>
+            </view>
+            <view class="item-qty">
+              <text class="qty-demand">需求 {{item.quantity}}</text>
+              <text class="qty-actual {{item.qtyStatus === 'not-purchased' ? 'gray' : ''}}" wx:if="{{item.actual_quantity > 0}}">实采 {{item.actual_quantity}}</text>
+              <text class="qty-mismatch-tag" wx:if="{{item.qtyStatus === 'qty-mismatch'}}">数量不符</text>
+            </view>
+          </view>
         </view>
-      </view>
+      </block>
     </view>
   </view>
 

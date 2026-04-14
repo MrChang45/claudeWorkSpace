@@ -1,18 +1,18 @@
 <view class="container">
   <!-- 顶部区域：月份切换 + 统计 -->
   <view class="header-section">
-    <!-- 月份切换 -->
-    <view class="month-switcher">
-      <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
-        <text class="switch-text">本月</text>
-      </view>
-      <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
-        <text class="switch-text">上月</text>
-      </view>
-    </view>
-
     <!-- 统计卡片 -->
     <view class="stats-card">
+      <!-- 卡片内月份切换 -->
+      <view class="stats-month-tabs">
+        <view class="month-tab {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
+          <text class="tab-text">本月</text>
+        </view>
+        <view class="month-tab {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
+          <text class="tab-text">上月</text>
+        </view>
+      </view>
+
       <view class="stats-header">
         <text class="stats-period">{{displayMonth}}</text>
         <text class="stats-tag">提报统计</text>

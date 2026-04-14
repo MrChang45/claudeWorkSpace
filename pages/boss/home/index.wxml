@@ -1,41 +1,30 @@
 <view class="container">
-  <!-- 页面标题 -->
+  <!-- 顶部状态栏 -->
   <view class="page-header">
-    <view class="header-title">老板工作台</view>
-    <view class="header-date">{{currentDate}}</view>
+    <view class="header-content">
+      <text class="header-title">老板工作台</text>
+      <text class="header-date">{{currentDate}}</text>
+    </view>
   </view>
 
   <!-- 今日概览 -->
   <view class="stats-section">
-    <view class="stats-title">今日概览</view>
     <view class="stats-grid">
-      <view class="stat-card">
-        <view class="stat-icon bg-blue">📝</view>
-        <view class="stat-info">
-          <text class="stat-number">{{today.new_orders}}</text>
-          <text class="stat-label">新增订单</text>
-        </view>
+      <view class="stat-card" bindtap="goToApproval">
+        <text class="stat-number warning">{{today.pending_audit}}</text>
+        <text class="stat-label">待审批</text>
       </view>
       <view class="stat-card">
-        <view class="stat-icon bg-orange">⏳</view>
-        <view class="stat-info">
-          <text class="stat-number warning">{{today.pending_audit}}</text>
-          <text class="stat-label">待审核</text>
-        </view>
+        <text class="stat-number">{{today.new_orders}}</text>
+        <text class="stat-label">新增订单</text>
       </view>
       <view class="stat-card">
-        <view class="stat-icon bg-green">✅</view>
-        <view class="stat-info">
-          <text class="stat-number success">{{today.approved}}</text>
-          <text class="stat-label">已通过</text>
-        </view>
+        <text class="stat-number success">{{today.approved}}</text>
+        <text class="stat-label">已通过</text>
       </view>
       <view class="stat-card">
-        <view class="stat-icon bg-purple">🛒</view>
-        <view class="stat-info">
-          <text class="stat-number">{{today.pending_purchase}}</text>
-          <text class="stat-label">待采购</text>
-        </view>
+        <text class="stat-number purple">{{today.pending_purchase}}</text>
+        <text class="stat-label">待采购</text>
       </view>
     </view>
   </view>
@@ -50,12 +39,17 @@
       <view class="month-stats">
         <view class="month-stat">
           <text class="month-stat-label">提报金额</text>
-          <text class="month-stat-value primary">¥{{month.report_amount}}</text>
+          <text class="month-stat-value gold">¥{{month.report_amount}}</text>
         </view>
         <view class="month-stat-divider"></view>
         <view class="month-stat">
           <text class="month-stat-label">实际金额</text>
           <text class="month-stat-value">¥{{month.actual_amount}}</text>
+        </view>
+        <view class="month-stat-divider"></view>
+        <view class="month-stat">
+          <text class="month-stat-label">订单数</text>
+          <text class="month-stat-value">{{month.order_count}}</text>
         </view>
         <view class="month-stat-divider"></view>
         <view class="month-stat">
@@ -73,7 +67,6 @@
       <text class="section-more" bindtap="goToReport">更多 ></text>
     </view>
     <view class="trend-card">
-      <!-- 简易柱状图 -->
       <view class="bar-chart">
         <view class="bar-item" wx:for="{{trendData}}" wx:key="month">
           <view class="bar-wrapper">
@@ -96,6 +89,34 @@
     </view>
   </view>
 
+  <!-- 最近审批记录 -->
+  <view class="audit-section" wx:if="{{recentAuditLogs.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最近审批</text>
+      <text class="section-more" bindtap="goToApproval">全部 ></text>
+    </view>
+    <view class="audit-list">
+      <view class="audit-item" wx:for="{{recentAuditLogs}}" wx:key="_id">
+        <view class="audit-icon {{item.action === 'APPROVE' ? 'approve' : 'reject'}}">
+          {{item.action === 'APPROVE' ? '✓' : '✕'}}
+        </view>
+        <view class="audit-info">
+          <view class="audit-top">
+            <text class="audit-store">{{item.order_store_name || '门店'}}</text>
+            <text class="audit-amount">¥{{item.order_amount || '0'}}</text>
+          </view>
+          <view class="audit-bottom">
+            <text class="audit-auditor">审批人: {{item.auditor_name || '未知'}}</text>
+            <text class="audit-time">{{item.created_at}}</text>
+          </view>
+        </view>
+        <view class="audit-badge {{item.action === 'APPROVE' ? 'approve' : 'reject'}}">
+          {{item.action_text}}
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 快捷操作 -->
   <view class="quick-section">
     <view class="section-header">
@@ -103,18 +124,17 @@
     </view>
     <view class="quick-grid">
       <view class="quick-card" bindtap="goToApproval">
-        <view class="quick-icon bg-orange">📋</view>
-        <text class="quick-text">待审核订单</text>
+        <view class="quick-icon orange">📋</view>
+        <text class="quick-text">待审批</text>
         <text class="quick-badge" wx:if="{{today.pending_audit > 0}}">{{today.pending_audit}}</text>
       </view>
       <view class="quick-card" bindtap="goToReport">
-        <view class="quick-icon bg-blue">📊</view>
+        <view class="quick-icon purple">📊</view>
         <text class="quick-text">门店报表</text>
       </view>
     </view>
   </view>
 
-  <!-- 底部占位 -->
   <view class="bottom-placeholder"></view>
 
   <!-- 自定义TabBar -->

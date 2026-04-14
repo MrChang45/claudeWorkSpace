@@ -9,6 +9,23 @@
   padding-bottom: 180rpx;
 }
 
+/* ==================== 重新提报提示 ==================== */
+.resubmit-banner {
+  margin: 16rpx 24rpx 0;
+  padding: 16rpx 24rpx;
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  border-radius: 12rpx;
+  border: 1rpx solid #FCD34D;
+  display: flex;
+  align-items: center;
+}
+
+.resubmit-banner-text {
+  font-size: 26rpx;
+  color: #92400E;
+  font-weight: 500;
+}
+
 /* ==================== 草稿入口 ==================== */
 .draft-entry {
   display: flex;

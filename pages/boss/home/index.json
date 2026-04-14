@@ -3,6 +3,6 @@
     "custom-tabbar": "/components/custom-tabbar/index"
   },
   "navigationBarTitleText": "老板工作台",
-  "navigationBarBackgroundColor": "#0D9488",
+  "navigationBarBackgroundColor": "#5B21B6",
   "navigationBarTextStyle": "white"
 }

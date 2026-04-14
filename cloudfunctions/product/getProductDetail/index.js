@@ -16,15 +16,16 @@ const db = cloud.database();
  * 云函数入口
  */
 exports.main = async (event, context) => {
-  const { id } = event;
+  const { id, productId } = event;
+  const product_id = id || productId;
 
   try {
-    if (!id) {
+    if (!product_id) {
       return { code: 400, message: '商品ID不能为空' };
     }
 
     const productRes = await db.collection('product')
-      .doc(id)
+      .doc(product_id)
       .get();
 
     if (!productRes.data) {

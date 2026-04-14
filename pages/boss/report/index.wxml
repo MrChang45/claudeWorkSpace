@@ -1,29 +1,36 @@
 <view class="container">
-  <!-- 页面标题 -->
-  <view class="page-header">
-    <view class="header-title">采购数据</view>
-    <view class="header-subtitle">分门店统计</view>
-  </view>
-
-  <!-- 门店筛选 -->
-  <view class="filter-bar">
-    <picker mode="selector" range="{{storeOptions}}" range-key="name" bindchange="onStoreChange">
-      <view class="filter-picker">
-        <text class="filter-value">{{selectedStoreName}}</text>
-        <text class="filter-arrow">▼</text>
+  <!-- 月份切换 + 日期筛选 -->
+  <view class="filter-header">
+    <view class="month-switcher">
+      <view class="switch-btn {{selectedMonth === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-month="0">
+        <text>本月</text>
       </view>
-    </picker>
-    <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
-      <view class="filter-picker">
-        <text class="filter-value">{{startDate}}</text>
+      <view class="switch-btn {{selectedMonth === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-month="1">
+        <text>上月</text>
       </view>
-    </picker>
-    <text class="filter-separator">至</text>
-    <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
-      <view class="filter-picker">
-        <text class="filter-value">{{endDate}}</text>
+      <view class="switch-btn {{selectedMonth === -1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-month="-1">
+        <text>自定义</text>
       </view>
-    </picker>
+    </view>
+    <!-- 自定义日期 -->
+    <view class="date-filter" wx:if="{{selectedMonth === -1}}">
+      <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+        <text class="date-value">{{startDate || '开始日期'}}</text>
+      </picker>
+      <text class="date-sep">至</text>
+      <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+        <text class="date-value">{{endDate || '结束日期'}}</text>
+      </picker>
+    </view>
+    <!-- 门店筛选 -->
+    <view class="store-filter">
+      <picker mode="selector" range="{{storeOptions}}" range-key="name" bindchange="onStoreChange">
+        <view class="store-picker">
+          <text>{{selectedStoreName}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
   </view>
 
   <!-- 汇总统计 -->
@@ -39,20 +46,20 @@
           <text class="summary-label">订单数</text>
           <text class="summary-value">{{summary.orderCount}}</text>
         </view>
-      </view>
-      <view class="summary-row">
+        <view class="summary-divider"></view>
         <view class="summary-item">
           <text class="summary-label">提报金额</text>
           <text class="summary-value primary">¥{{summary.reportAmount}}</text>
         </view>
-        <view class="summary-divider"></view>
+      </view>
+      <view class="summary-row">
         <view class="summary-item">
           <text class="summary-label">实际金额</text>
           <text class="summary-value">¥{{summary.actualAmount}}</text>
         </view>
         <view class="summary-divider"></view>
         <view class="summary-item">
-          <text class="summary-label">差异</text>
+          <text class="summary-label">差异率</text>
           <text class="summary-value {{summary.diffClass}}">{{summary.diffRate}}</text>
         </view>
       </view>
@@ -65,7 +72,7 @@
     <view class="rank-list">
       <view class="rank-card" wx:for="{{storeList}}" wx:key="_id" bindtap="onStoreTap" data-store="{{item}}">
         <view class="rank-header">
-          <view class="rank-badge rank-{{index + 1}}">{{index + 1}}</view>
+          <view class="rank-badge rank-{{index + 1 <= 3 ? index + 1 : 'default'}}">{{index + 1}}</view>
           <view class="rank-info">
             <text class="rank-name">{{item.store_name}}</text>
             <text class="rank-order-count">订单 {{item.order_count}}</text>
@@ -80,19 +87,19 @@
         </view>
       </view>
 
-      <!-- 空状态 -->
       <view class="empty-state" wx:if="{{!loading && storeList.length === 0}}">
         <text class="empty-icon">📊</text>
         <text class="empty-text">暂无数据</text>
       </view>
     </view>
 
-    <!-- 加载中 -->
     <view class="loading-state" wx:if="{{loading}}">
       <text>加载中...</text>
     </view>
   </view>
 
-  <!-- 底部占位 -->
   <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
 </view>

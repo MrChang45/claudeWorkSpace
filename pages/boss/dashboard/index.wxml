@@ -1,10 +1,93 @@
 <view class="container">
-  <view class="today-section card"><text class="section-title">今日概况</text>
-  <view class="stats-row"><view class="stat-item"><text class="stat-num">{{today.new_orders}}</text><text class="stat-label">新增订单</text></view>
-  <view class="stat-item"><text class="stat-num">{{today.pending_audit}}</text><text class="stat-label">待审核</text></view>
-  <view class="stat-item"><text class="stat-num">{{today.pending_purchase}}</text><text class="stat-label">待采购</text></view></view></view>
-  <view class="month-section card"><text class="section-title">本月采购</text>
-  <view class="amount-card"><text class="amount-label">提报金额</text><text class="amount-value">¥{{month.report_amount}}</text></view>
-  <view class="amount-card"><text class="amount-label">实际执行</text><text class="amount-value success">¥{{month.actual_amount}}</text></view>
-  <view class="amount-card"><text class="amount-label">待执行</text><text class="amount-value warning">¥{{month.pending_amount}}</text></view></view>
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">数据看板</view>
+    <view class="header-subtitle">全局采购数据概览</view>
+  </view>
+
+  <!-- 今日概况 -->
+  <view class="section-card" wx:if="{{!loading}}">
+    <view class="section-title">今日概况</view>
+    <view class="today-grid">
+      <view class="today-item">
+        <text class="today-num">{{today.new_orders}}</text>
+        <text class="today-label">新增订单</text>
+      </view>
+      <view class="today-item">
+        <text class="today-num warning">{{today.pending_audit}}</text>
+        <text class="today-label">待审核</text>
+      </view>
+      <view class="today-item">
+        <text class="today-num info">{{today.pending_purchase}}</text>
+        <text class="today-label">待采购</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 本月采购 -->
+  <view class="section-card" wx:if="{{!loading}}">
+    <view class="section-title">本月采购</view>
+    <view class="month-amounts">
+      <view class="month-amount-row">
+        <view class="month-amount-item main">
+          <text class="month-amount-value">¥{{month.report_amount}}</text>
+          <text class="month-amount-label">提报金额</text>
+        </view>
+        <view class="month-amount-item main">
+          <text class="month-amount-value success">¥{{month.actual_amount}}</text>
+          <text class="month-amount-label">实际执行</text>
+        </view>
+      </view>
+      <view class="month-amount-row sub">
+        <view class="month-amount-item">
+          <text class="month-amount-value-sm warning">¥{{month.pending_amount}}</text>
+          <text class="month-amount-label">待执行</text>
+        </view>
+        <view class="month-amount-item">
+          <text class="month-amount-value-sm">{{month.order_count}}</text>
+          <text class="month-amount-label">订单数</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 年度趋势 -->
+  <view class="section-card" wx:if="{{!loading && yearTrend.length > 0}}">
+    <view class="section-title">年度趋势</view>
+    <view class="trend-list">
+      <view class="trend-item" wx:for="{{yearTrend}}" wx:key="month">
+        <text class="trend-month">{{item.month}}</text>
+        <view class="trend-bars">
+          <view class="trend-bar-wrap">
+            <view class="trend-bar report" style="width: {{item.report_amount > 0 ? (item.report_amount / yearTrend[0].report_amount * 100) : 0}}%"></view>
+          </view>
+          <view class="trend-bar-wrap">
+            <view class="trend-bar actual" style="width: {{item.actual_amount > 0 && yearTrend[0].report_amount > 0 ? (item.actual_amount / yearTrend[0].report_amount * 100) : 0}}%"></view>
+          </view>
+        </view>
+        <view class="trend-values">
+          <text class="trend-val report">¥{{item.report_amount}}</text>
+          <text class="trend-val actual">¥{{item.actual_amount}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="trend-legend">
+      <view class="legend-item"><view class="legend-dot report"></view><text>提报金额</text></view>
+      <view class="legend-item"><view class="legend-dot actual"></view><text>实际执行</text></view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && yearTrend.length === 0}}">
+    <text class="empty-icon">📊</text>
+    <text class="empty-title">暂无数据</text>
+    <text class="empty-desc">本年度尚无采购记录</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="bottom-placeholder"></view>
 </view>

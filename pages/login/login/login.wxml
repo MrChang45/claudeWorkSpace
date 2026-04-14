@@ -43,15 +43,12 @@
       </view>
       <input
         class="input-field"
-        type="{{showPassword ? 'text' : 'password'}}"
+        password
         placeholder="请输入密码"
         maxlength="20"
         bindinput="onPasswordInput"
         value="{{password}}"
       />
-      <view class="toggle-password" bindtap="onTogglePassword">
-        <text class="toggle-icon">{{showPassword ? '🙈' : '👁️'}}</text>
-      </view>
     </view>
 
     <!-- 登录按钮 -->

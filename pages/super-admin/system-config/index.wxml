@@ -1,1 +1,55 @@
-<view class="container"><text>系统配置开发中</text></view>
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">系统配置</view>
+    <view class="header-subtitle">管理全局系统参数和业务规则</view>
+  </view>
+
+  <!-- 开关配置 -->
+  <view class="section-card">
+    <view class="section-title">价格展示</view>
+    <view class="config-item">
+      <view class="config-info">
+        <text class="config-label">显示零售价</text>
+        <text class="config-desc">店员提报时是否展示零售价</text>
+      </view>
+      <view class="switch-wrap {{configs.show_retail_price ? 'on' : ''}}" bindtap="onSwitchToggle" data-key="show_retail_price">
+        <view class="switch-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数值配置 -->
+  <view class="section-card">
+    <view class="section-title">业务参数</view>
+    <view class="config-item">
+      <view class="config-info">
+        <text class="config-label">单次提报上限</text>
+        <text class="config-desc">单次提报商品种类最大数量</text>
+      </view>
+      <view class="number-input-wrap">
+        <input class="number-input" type="number" value="{{configs.max_products_per_order}}" bindinput="onNumberInput" data-key="max_products_per_order" />
+        <text class="number-unit">种</text>
+      </view>
+    </view>
+    <view class="config-item">
+      <view class="config-info">
+        <text class="config-label">自动关闭天数</text>
+        <text class="config-desc">超期未处理订单自动关闭天数</text>
+      </view>
+      <view class="number-input-wrap">
+        <input class="number-input" type="number" value="{{configs.auto_close_days}}" bindinput="onNumberInput" data-key="auto_close_days" />
+        <text class="number-unit">天</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-bar">
+    <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="{{saving ? '' : 'onSave'}}">
+      <text>{{saving ? '保存中...' : '保存配置'}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-placeholder"></view>
+</view>

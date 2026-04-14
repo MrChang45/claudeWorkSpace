@@ -1,1 +1,114 @@
-<view class="container"><text>门店报表开发中</text></view>
+<view class="container">
+  <!-- 月份切换 -->
+  <view class="month-header">
+    <view class="month-info">
+      <text class="month-label">{{displayMonth}}</text>
+      <text class="month-sub">采购报表</text>
+    </view>
+    <view class="month-switcher">
+      <view class="switch-item {{currentMonthOffset === 0 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="0">
+        <text>本月</text>
+      </view>
+      <view class="switch-item {{currentMonthOffset === 1 ? 'active' : ''}}" bindtap="onSwitchMonth" data-offset="1">
+        <text>上月</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 金额概览 -->
+  <view class="amount-card" wx:if="{{!loading}}">
+    <view class="amount-row main">
+      <view class="amount-item">
+        <text class="amount-value">¥{{summary.report_amount}}</text>
+        <text class="amount-label">提报金额</text>
+      </view>
+      <view class="amount-divider"></view>
+      <view class="amount-item">
+        <text class="amount-value success">¥{{summary.actual_amount}}</text>
+        <text class="amount-label">实际执行</text>
+      </view>
+    </view>
+    <view class="amount-row sub">
+      <view class="amount-item">
+        <text class="amount-value-sm {{summary.difference > 0 ? 'warning' : 'success'}}">¥{{summary.difference}}</text>
+        <text class="amount-label">差额</text>
+      </view>
+      <view class="amount-item">
+        <text class="amount-value-sm">{{summary.difference_rate}}%</text>
+        <text class="amount-label">差异率</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单状态分布 -->
+  <view class="section-card" wx:if="{{!loading}}">
+    <view class="section-title">订单状态</view>
+    <view class="status-grid">
+      <view class="status-item">
+        <text class="status-num">{{summary.total_orders}}</text>
+        <text class="status-label">总订单</text>
+      </view>
+      <view class="status-item">
+        <text class="status-num warning">{{summary.pending_audit}}</text>
+        <text class="status-label">待审核</text>
+      </view>
+      <view class="status-item">
+        <text class="status-num success">{{summary.approved}}</text>
+        <text class="status-label">已通过</text>
+      </view>
+      <view class="status-item">
+        <text class="status-num danger">{{summary.rejected}}</text>
+        <text class="status-label">已驳回</text>
+      </view>
+      <view class="status-item">
+        <text class="status-num info">{{summary.purchased}}</text>
+        <text class="status-label">已采购</text>
+      </view>
+      <view class="status-item">
+        <text class="status-num teal">{{summary.delivered}}</text>
+        <text class="status-label">已到货</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类统计 -->
+  <view class="section-card" wx:if="{{!loading && categoryStats.length > 0}}">
+    <view class="section-title">分类采购TOP</view>
+    <view class="category-list">
+      <view class="category-item" wx:for="{{categoryStats}}" wx:key="category_name">
+        <view class="category-info">
+          <text class="category-name">{{item.category_name}}</text>
+          <text class="category-count">{{item.order_count}}次</text>
+        </view>
+        <view class="category-amounts">
+          <text class="cat-report">¥{{item.report_amount}}</text>
+          <text class="cat-actual">¥{{item.actual_amount}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月度趋势 -->
+  <view class="section-card" wx:if="{{!loading && monthlyTrend.length > 0}}">
+    <view class="section-title">月度趋势</view>
+    <view class="trend-list">
+      <view class="trend-item" wx:for="{{monthlyTrend}}" wx:key="month">
+        <text class="trend-month">{{item.month}}</text>
+        <view class="trend-bar-wrap">
+          <view class="trend-bar report" style="width: {{item.report_amount > 0 ? (item.report_amount / monthlyTrend[0].report_amount * 100) : 0}}%"></view>
+        </view>
+        <text class="trend-amount">¥{{item.report_amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="bottom-placeholder"></view>
+
+  <!-- 自定义TabBar -->
+  <custom-tabbar />
+</view>

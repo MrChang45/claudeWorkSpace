@@ -1,1 +1,272 @@
-/* pages/shop-manager/store-report/index.wxss */
+/**
+ * @fileOverview 门店采购报表样式
+ */
+
+.container {
+  min-height: 100vh;
+  background: #F3F4F6;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 月份头部 */
+.month-header {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  padding: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.month-label {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: block;
+}
+
+.month-sub {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.month-switcher {
+  display: flex;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 24rpx;
+  padding: 4rpx;
+}
+
+.switch-item {
+  padding: 10rpx 28rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.25s;
+}
+
+.switch-item.active {
+  background: #FFFFFF;
+  color: #0D9488;
+  font-weight: 600;
+}
+
+/* 金额卡片 */
+.amount-card {
+  background: #FFFFFF;
+  margin: 20rpx 24rpx;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.amount-row.main {
+  margin-bottom: 20rpx;
+}
+
+.amount-row.sub {
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F3F4F6;
+}
+
+.amount-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.amount-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.amount-value.success {
+  color: #10B981;
+}
+
+.amount-value-sm {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #6B7280;
+}
+
+.amount-value-sm.warning {
+  color: #F59E0B;
+}
+
+.amount-value-sm.success {
+  color: #10B981;
+}
+
+.amount-label {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 4rpx;
+}
+
+.amount-divider {
+  width: 2rpx;
+  height: 60rpx;
+  background: #F3F4F6;
+}
+
+/* 通用卡片 */
+.section-card {
+  background: #FFFFFF;
+  margin: 20rpx 24rpx;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 20rpx;
+}
+
+/* 状态网格 */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx;
+  background: #F9FAFB;
+  border-radius: 16rpx;
+}
+
+.status-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.status-num.warning { color: #F59E0B; }
+.status-num.success { color: #10B981; }
+.status-num.danger { color: #EF4444; }
+.status-num.info { color: #3B82F6; }
+.status-num.teal { color: #0D9488; }
+
+.status-label {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 4rpx;
+}
+
+/* 分类列表 */
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.category-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx;
+  background: #F9FAFB;
+  border-radius: 12rpx;
+}
+
+.category-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.category-name {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #1F2937;
+}
+
+.category-count {
+  font-size: 22rpx;
+  color: #9CA3AF;
+}
+
+.category-amounts {
+  display: flex;
+  gap: 20rpx;
+}
+
+.cat-report {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.cat-actual {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #0D9488;
+}
+
+/* 趋势列表 */
+.trend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.trend-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.trend-month {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  width: 100rpx;
+  flex-shrink: 0;
+}
+
+.trend-bar-wrap {
+  flex: 1;
+  height: 16rpx;
+  background: #F3F4F6;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.trend-bar.report {
+  height: 100%;
+  background: linear-gradient(90deg, #0D9488, #14B8A6);
+  border-radius: 8rpx;
+  min-width: 8rpx;
+}
+
+.trend-amount {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #374151;
+  width: 120rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 80rpx 0;
+  font-size: 26rpx;
+  color: #9CA3AF;
+}
+
+.bottom-placeholder {
+  height: 180rpx;
+}

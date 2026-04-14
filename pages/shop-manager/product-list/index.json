@@ -1,6 +1,6 @@
 {
-  "navigationBarTitleText": "商品列表",
-  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "商品采购",
+  "disableScroll": true,
   "usingComponents": {
     "cart-float-bar": "/components/cart-float-bar/index",
     "custom-tabbar": "/components/custom-tabbar/index"

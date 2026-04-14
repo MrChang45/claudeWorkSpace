@@ -8,7 +8,11 @@
       bindtap="switchTab"
       data-index="{{index}}"
     >
-      <text class="tabbar-icon">{{item.icon}}</text>
+      <view class="icon-wrapper">
+        <text class="tabbar-icon">{{item.icon}}</text>
+        <!-- 购物车数量badge -->
+        <view class="cart-badge" wx:if="{{item.showBadge && cartCount > 0}}">{{cartCount > 99 ? '99+' : cartCount}}</view>
+      </view>
       <text class="tabbar-text" style="{{selected === index ? 'color:' + themeColor + ';font-weight:600' : ''}}">{{item.text}}</text>
     </view>
   </view>

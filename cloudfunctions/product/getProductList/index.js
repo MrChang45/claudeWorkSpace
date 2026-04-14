@@ -6,6 +6,10 @@
  * - 支持按类别/品牌/名称/编号筛选
  * - 支持分页
  * - 默认仅返回启用状态的商品
+ * - 数据权限控制：
+ *   - 店员(SHOP_ASSISTANT)：只看自己提交的商品（submitted_by）
+ *   - 店长(SHOP_MANAGER)：看本门店内所有商品（store_id）
+ *   - 采购岗/超管：看全部商品
  */
 
 const cloud = require('wx-server-sdk');
@@ -28,7 +32,11 @@ exports.main = async (event, context) => {
     brand,
     keyword,
     status,
-    showDisabled = false
+    showDisabled = false,
+    submittedBy,
+    storeId,
+    sourceRole,
+    userRole
   } = event;
 
   try {
@@ -49,9 +57,42 @@ exports.main = async (event, context) => {
       ];
     }
 
+    // ========================================
+    // 数据权限控制
+    // ========================================
+    // 店员角色：只看自己提交的商品（submittedBy 必传）
+    if (userRole === 'SHOP_ASSISTANT' && submittedBy && submittedBy !== '') {
+      query.submitted_by = submittedBy;
+    }
+    // 店长角色：看本门店内所有商品
+    else if (userRole === 'SHOP_MANAGER' && storeId !== undefined && storeId !== '') {
+      query.store_id = storeId;
+    }
+    // 其他情况：使用显式传递的 submittedBy 过滤
+    else if (submittedBy !== undefined && submittedBy !== '') {
+      query.submitted_by = submittedBy;
+    }
+
     // 默认不显示禁用的商品
     if (!showDisabled) {
-      query.status = 'ENABLED';
+      // "我的商品"页面：显示待审核和已通过的商品
+      if (sourceRole === 'MY_PRODUCTS') {
+        query.status = db.command.in(['ENABLED', 'PENDING_REVIEW']);
+      }
+      // 采购岗和店长：显示待审核和已通过的商品
+      else if (sourceRole === 'PURCHASER' || userRole === 'SHOP_MANAGER') {
+        if (status) {
+          query.status = status;
+        } else {
+          query.status = db.command.in(['ENABLED', 'PENDING_REVIEW']);
+        }
+      }
+      // 其他角色默认只显示已通过的商品
+      else if (status) {
+        query.status = status;
+      } else {
+        query.status = 'ENABLED';
+      }
     } else if (status) {
       query.status = status;
     }
@@ -72,12 +113,8 @@ exports.main = async (event, context) => {
       .limit(pageSize)
       .get();
 
-    // 转换价格从分到元
-    const list = (listResult.data || []).map(p => ({
-      ...p,
-      retail_price: p.retail_price / 100,
-      purchase_price: p.purchase_price / 100
-    }));
+    // 返回原始数据，前端统一处理分转元
+    const list = listResult.data || [];
 
     return {
       code: 0,

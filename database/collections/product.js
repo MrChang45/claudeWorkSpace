@@ -78,15 +78,7 @@ const productSchema = {
       type: 'number',
       required: true,
       min: 0,
-      description: '零售价，单位：分'
-    },
-
-    // 采购价（单位：分）
-    purchasePrice: {
-      type: 'number',
-      required: true,
-      min: 0,
-      description: '采购价，单位：分'
+      description: '零售价/销售价，单位：分'
     },
 
     // 数据版本号（用于缓存控制）
@@ -99,9 +91,45 @@ const productSchema = {
     // 状态
     status: {
       type: 'enum',
-      enumValues: ['ENABLED', 'DISABLED'],
+      enumValues: ['ENABLED', 'DISABLED', 'PENDING_REVIEW'],
       default: 'ENABLED',
-      description: '状态'
+      description: '状态: ENABLED=启用, DISABLED=禁用, PENDING_REVIEW=待审核'
+    },
+
+    // 提交人ID
+    submittedBy: {
+      type: 'string',
+      description: '商品提交人ID（店员/店长创建时记录）'
+    },
+
+    // 提交人姓名
+    submittedByName: {
+      type: 'string',
+      description: '商品提交人姓名'
+    },
+
+    // 提交时间
+    submittedAt: {
+      type: 'Date',
+      description: '商品提交时间'
+    },
+
+    // 审核人ID
+    reviewedBy: {
+      type: 'string',
+      description: '审核人ID（采购岗审核时记录）'
+    },
+
+    // 审核人姓名
+    reviewedByName: {
+      type: 'string',
+      description: '审核人姓名'
+    },
+
+    // 审核时间
+    reviewedAt: {
+      type: 'Date',
+      description: '审核时间'
     },
 
     // 创建时间
@@ -124,7 +152,9 @@ const productSchema = {
     { fields: { category_id: 1, status: 1 }, name: 'idx_category_status' },
     { fields: { brand: 1, status: 1 }, name: 'idx_brand_status' },
     { fields: { name: 1 }, name: 'idx_name' },
-    { fields: { status: 1, version: -1 }, name: 'idx_status_version' }
+    { fields: { status: 1, version: -1 }, name: 'idx_status_version' },
+    { fields: { status: 1, submitted_at: -1 }, name: 'idx_status_submitted_at' },
+    { fields: { submitted_by: 1, submitted_at: -1 }, name: 'idx_submitted_by_at' }
   ],
 
   defaultPermissions: {
@@ -136,7 +166,8 @@ const productSchema = {
 // 状态枚举
 productSchema.STATUS = {
   ENABLED: 'ENABLED',
-  DISABLED: 'DISABLED'
+  DISABLED: 'DISABLED',
+  PENDING_REVIEW: 'PENDING_REVIEW'
 };
 
 module.exports = productSchema;

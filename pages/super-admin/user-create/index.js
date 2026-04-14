@@ -23,6 +23,7 @@ Page({
       { label: '老板', value: 'BOSS' }
     ],
     storeOptions: [],
+    hqOptions: [],
     loading: false
   },
 
@@ -41,7 +42,11 @@ Page({
       });
 
       if (res.code === 0 && res.data && res.data.list) {
-        this.setData({ storeOptions: res.data.list });
+        const stores = res.data.list;
+        this.setData({ storeOptions: stores });
+        // 筛选出总部用于审核岗/采购岗
+        const hq = stores.filter(s => s.name === '总部');
+        this.setData({ hqOptions: hq });
       }
     } catch (err) {
       console.error('Load stores error:', err);
@@ -78,6 +83,15 @@ Page({
       'formData.store_id': '',
       'formData.storeIndex': -1
     });
+
+    // 采购岗/审核岗只有一个总部选项，自动选中
+    const hqRequiredRoles = ['AUDITOR', 'PURCHASER'];
+    if (hqRequiredRoles.includes(role) && this.data.hqOptions.length > 0) {
+      this.setData({
+        'formData.store_id': this.data.hqOptions[0]._id,
+        'formData.storeIndex': 0
+      });
+    }
   },
 
   /**
@@ -120,6 +134,14 @@ Page({
     const storeRequiredRoles = ['SHOP_ASSISTANT', 'SHOP_MANAGER'];
     if (storeRequiredRoles.includes(role) && !store_id) {
       wx.showToast({ title: '店员/店长必须选择门店', icon: 'none' });
+      return;
+    }
+
+    // 审核岗/采购岗必须选择总部
+    const hqRequiredRoles = ['AUDITOR', 'PURCHASER'];
+    if (hqRequiredRoles.includes(role) && !store_id) {
+      const roleName = role === 'AUDITOR' ? '审核岗' : '采购岗';
+      wx.showToast({ title: `${roleName}必须选择总部`, icon: 'none' });
       return;
     }
 

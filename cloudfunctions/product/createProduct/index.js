@@ -39,8 +39,15 @@ exports.main = async (event, context) => {
     spec,
     imageUrl,
     retailPrice,
-    purchasePrice
+    purchasePrice,
+    sourceRole,
+    submittedBy,
+    submittedByName,
+    storeId
   } = event;
+
+  // 判断是否为代提报（店员/店长创建）
+  const isStaffSubmission = sourceRole === 'SHOP_ASSISTANT' || sourceRole === 'SHOP_MANAGER';
 
   try {
     // 1. 参数校验
@@ -56,12 +63,11 @@ exports.main = async (event, context) => {
       return { code: 400, message: '规格不能为空，最多50字符' };
     }
 
-    if (retailPrice === undefined || retailPrice < 0) {
-      return { code: 400, message: '零售价不能为空且不能为负数' };
-    }
-
-    if (purchasePrice === undefined || purchasePrice < 0) {
-      return { code: 400, message: '采购价不能为空且不能为负数' };
+    // 采购岗创建时必须填写价格
+    if (!isStaffSubmission) {
+      if (retailPrice === undefined || retailPrice < 0) {
+        return { code: 400, message: '零售价不能为空且不能为负数' };
+      }
     }
 
     // 2. 验证类别
@@ -96,23 +102,36 @@ exports.main = async (event, context) => {
     }
 
     // 5. 创建商品
-    const result = await db.collection('product').add({
-      data: {
-        product_no: productNo,
-        name,
-        category_id: categoryId,
-        category_name: catRes.data.name,
-        category_no: catRes.data.category_no,
-        brand: brand || '',
-        spec,
-        image_url: imageUrl || '',
-        retail_price: Math.round(retailPrice * 100), // 转为分
-        purchase_price: Math.round(purchasePrice * 100), // 转为分
-        version: 1,
-        status: 'ENABLED',
-        created_at: new Date(),
-        updated_at: new Date()
+    const productData = {
+      product_no: productNo,
+      name,
+      category_id: categoryId,
+      category_name: catRes.data.name,
+      category_no: catRes.data.category_no,
+      brand: brand || '',
+      spec,
+      image_url: imageUrl || '',
+      retail_price: isStaffSubmission ? 0 : Math.round(retailPrice * 100), // 店员/店长不填价格
+      purchase_price: isStaffSubmission ? 0 : (purchasePrice ? Math.round(purchasePrice * 100) : 0),
+      version: 1,
+      status: isStaffSubmission ? 'PENDING_REVIEW' : 'ENABLED',
+      created_at: new Date(),
+      updated_at: new Date()
+    };
+
+    // 店员/店长创建时记录提交人信息
+    if (isStaffSubmission) {
+      productData.submitted_by = submittedBy || '';
+      productData.submitted_by_name = submittedByName || '';
+      productData.submitted_at = new Date();
+      // 保存门店ID，便于店长查看本门店内所有商品
+      if (storeId) {
+        productData.store_id = storeId;
       }
+    }
+
+    const result = await db.collection('product').add({
+      data: productData
     });
 
     // 6. 更新数据版本

@@ -20,7 +20,7 @@ const db = cloud.database();
  * 云函数入口
  */
 exports.main = async (event, context) => {
-  const { status, page = 1, pageSize = 20 } = event;
+  const { status, page = 1, pageSize = 20, startDate, endDate, storeId } = event;
 
   try {
     const wxContext = cloud.getWXContext();
@@ -60,6 +60,18 @@ exports.main = async (event, context) => {
     const query = {};
     if (status) {
       query.status = status;
+    }
+    if (storeId) {
+      query.store_id = storeId;
+    }
+
+    // 日期范围筛选（created_at 是 Date 对象）
+    if (startDate && endDate) {
+      const start = new Date(startDate + 'T00:00:00.000Z');
+      const end = new Date(endDate + 'T23:59:59.999Z');
+      query.created_at = db.command.gte(start).and(db.command.lte(end));
+    } else if (startDate) {
+      query.created_at = db.command.gte(new Date(startDate + 'T00:00:00.000Z'));
     }
 
     // 分页
